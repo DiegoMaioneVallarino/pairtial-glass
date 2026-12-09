@@ -899,3 +899,37 @@ Explicit native confirmation allows trashing a repository with pending Git chang
 
 ### v0.40.30 — Verified Git Publication
 Default per-build publication for detected origin, explicit local-only choice, and pending publication action for completed local chains. Retains the 25-second interval and verified remote HEAD.
+
+
+## v0.40.31 — Individual Commit Editor
+- Edit each archived chain build's commit message before confirming execution. Manual edits keyed by snapshot ID override version-only, imported JSON or detailed defaults; reset restores the selected base. Drafts are scoped to the selected chain in the mounted runner.
+- Validate messages before Git starts; freeze resolved messages in the persisted chain run. Existing commits are not rewritten. JSON import remains strict, and automatic detailed messages retain actual test status for unedited rows. No changes to pacing, commit sequencing or publication.
+- Manual Windows/Electron validation remains required.
+
+
+## v0.40.32 — Ordered Commit Sheet
+Import .txt, .csv or .json containing double-quoted commit messages separated by commas (optional final comma), or a JSON array. Exact message count must equal the archived chain length; association follows chain position and is stored by snapshot ID. Existing version-keyed JSON and manual overrides remain supported. Invalid replacement clears the previous file and blocks execution until corrected. No changes to Git pacing or publication.
+
+### v0.40.33 — Chain recovery and ZIP root guard
+Detect matching project wrappers at chain archive; reject previously archived nested roots before application/commit. Accept Git-visible subset of verified delivery paths and stage in bounded batches (up to workspace limit 2500). Remove branch-list truncation as a commit blocker. Explicit retry resumes a reconciled blocked commit with persisted messages; no force push. Explicit recovery of the first uncommitted nested delivery validates the pre-apply backup, creates normalized immutable snapshots, remaps all messages, retires only verified duplicate files via native backed-up restore, and resumes publication. Other ambiguous states stop with diagnostics. Explicit identical-build commits are allowed in recovery mode; no remote history rewrite.
+
+### v0.40.34 — Archived chain continuation / external HEAD adoption
+
+- Added a deliberate continuation point for existing archived runs, including a manually committed/pushed first build. Prior rows are recorded as `adopted`, not claimed as individually published. Their ZIPs and existing delivery history are retained; no repeated commit or Git history rewrite.
+- A new execution can start at a chosen version of an already archived chain without importing the ZIP again. Commit sheets accept either the original complete sequence or the exact remaining suffix, with version/ID mapping preserved.
+- Recovery normalizes old root-wrapped snapshot manifests, remaps commit descriptions, adopts the actual clean Git HEAD and current inventory after confirmation, and runs the remaining builds with the existing 25-second interval. It retains real conflict, dirty-tree, transaction and remote checks. If a nested directory was already committed, it warns and preserves it rather than silently deleting tracked files.
+- Active runs hide redundant import controls; duplicate selections can be discarded in favor of existing archives. Failed replacement of a commit sheet retains the previous sheet.
+- Validation: eight targeted suites passed, including 23 real Git commits and pushes to a temporary local bare remote after a manual v0.0.16 commit, with exact messages and no duplicate v0.0.16. The integration test uses an adapter and a virtual pacing clock; full Windows/Electron/GitHub testing remains pending. Full compilation in the test environment is blocked by missing Vite/Node type dependencies (TS2688). No claim of stable release.
+- Planning correction: future feature milestones require a vertical acceptance gate for archive → execute → publish → external recovery → restart; failed milestones must not be represented as stable.
+
+## v0.40.34.1 — Nested Project Foundation: Hierarchical Project Model (1/6)
+
+- Extraordinary phase inserted before the requested v0.40.35 Progressive Build Composer; original 3/12 phase progress remains unchanged. Base is the supplied v0.40.34 source (archived-chain continuation). Keep its recovery features.
+- Root projects retain their current `silvana-projects` storage key and `projects` list. A separate `nestedProjects` catalog in the same persisted state holds stable IDs, immediate parent IDs, names, parent-relative paths and creation timestamps. Legacy profiles lacking this field resolve to an empty catalog. Profiles with explicit malformed catalogs are rejected by transfer validation; catalog operations validate persisted data and fail closed.
+- Arbitrary-depth ancestry resolves to the top-level repository project ID. Planned build and execution paths are composed from ancestor paths, and Git mode is always shared. No native root registration, permissions, actual folder discovery, file writes, commands, builds or Git operations are enabled for modules yet. A planned scope explicitly carries `authorization: 'unverified'`.
+- Reject missing parents, duplicate IDs, cycles, sibling path overlap (case-insensitive lexical comparison), absolute paths, traversal, common Windows reserved names, ADS, short-name aliases, `.git` and `node_modules`. Actual canonical path, junction/reparse-point and repository ownership checks are deferred to the native scope phase.
+- Modules are not included in existing root-project screens or legacy operations. Future UI will show direct children only in their parent's dashboard. Leaf unlink changes metadata only. Root removal checks for children before source trash and data cleanup; native cross-process deletion safeguards are still pending. Demo roots cannot register children.
+- User-approved scope: unlimited nesting, modules share the root repository, independently allocated nearby runtime ports initially; reverse-proxy path routing is an optional later investigation. Compound chains and independent nested Git repositories are deferred.
+- Delivery is incremental because `desktop/` and `scripts/` were not supplied. No new dependencies; package SemVer remains 0.40.34 for compatibility with the existing desktop package, and `glassBuild` plus the sidebar identify the delivery as 0.40.34.1.
+- Validation: 10 model/profile checks; eight selected test suites passed, including legacy chain recovery with real local Git. Strict standalone typecheck of the model and syntax checks of six TS/TSX files passed. Full build blocked by missing `vite/client` and Node typings (TS2688); real Zustand browser hydration and native Windows integration not verified here.
+- Next: v0.40.34.2 Scoped Workspace & Isolation (requires actual native desktop source). Then navigation, scoped build chains, shared Git engine and runtime/integration gate. No stable release or functional module build import is claimed at this stage.

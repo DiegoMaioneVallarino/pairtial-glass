@@ -387,3 +387,20 @@ Filename version indicators retain mandatory unique versions. New Git-enabled ch
 
 ### v0.40.30 — Verified Git Publication
 Default per-build publication for detected origin, explicit local-only choice, and pending publication action for completed local chains. Retains the 25-second interval and verified remote HEAD.
+
+
+## v0.40.31 — Individual Commit Editor
+- Edit each archived chain build's commit message before confirming execution. Manual edits keyed by snapshot ID override version-only, imported JSON or detailed defaults; reset restores the selected base. Drafts are scoped to the selected chain in the mounted runner.
+- Validate messages before Git starts; freeze resolved messages in the persisted chain run. Existing commits are not rewritten. JSON import remains strict, and automatic detailed messages retain actual test status for unedited rows. No changes to pacing, commit sequencing or publication.
+- Manual Windows/Electron validation remains required.
+
+
+## v0.40.32 — Ordered Commit Sheet
+Import .txt, .csv or .json containing double-quoted commit messages separated by commas (optional final comma), or a JSON array. Exact message count must equal the archived chain length; association follows chain position and is stored by snapshot ID. Existing version-keyed JSON and manual overrides remain supported. Invalid replacement clears the previous file and blocks execution until corrected. No changes to Git pacing or publication.
+
+### v0.40.33 — Chain recovery and ZIP root guard
+Detect matching project wrappers at chain archive; reject previously archived nested roots before application/commit. Accept Git-visible subset of verified delivery paths and stage in bounded batches (up to workspace limit 2500). Remove branch-list truncation as a commit blocker. Explicit retry resumes a reconciled blocked commit with persisted messages; no force push. Explicit recovery of the first uncommitted nested delivery validates the pre-apply backup, creates normalized immutable snapshots, remaps all messages, retires only verified duplicate files via native backed-up restore, and resumes publication. Other ambiguous states stop with diagnostics. Explicit identical-build commits are allowed in recovery mode; no remote history rewrite.
+
+### v0.40.34 — Continue an existing archived chain
+
+If the first build was committed/pushed outside Glass, open Desarrollo → Aplicar cadena archivada. In the active execution, select the first unexecuted version and hold **Adoptar HEAD actual y continuar desde…**. Confirm the observed HEAD and destination. If there is no active execution, select the existing archived chain and **Comenzar desde** the next version; the original full commit sheet or the exact remaining suffix is accepted. Do not reimport identical ZIPs. Recovery keeps the original snapshots, normalizes wrapped paths, and never force-pushes or removes already committed files. Git must be clean; genuine conflicts and active transactions require resolution. If the previous execution was discarded before the messages were persisted, reload the commit sheet.

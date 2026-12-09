@@ -1,6 +1,7 @@
 import {analyzeDelivery,fromFiles,inspectDeliveryPaths} from './delivery-import';
 import {captureCollector,createSnapshot,saveSnapshot,type SnapshotManifest} from './snapshot-storage';
 import {PROTOCOL_MANIFEST} from './delivery-protocol';
+import {excludedPath} from './workspace-policy';
 import {versionKey} from './version-history';
 export const CHAIN_LIMIT=100;
 export type ChainPolicy={testEach:boolean; onError:'ask'|'skip'};
@@ -15,18 +16,24 @@ export function chainIssues(rows:readonly ChainEntry[],existing:readonly string[
 export function chainGaps(rows:readonly ChainEntry[]){const gaps:string[]=[];for(let i=1;i<rows.length;i++){const a=parts(rows[i-1].version),b=parts(rows[i].version);if(a&&b&&a.length===b.length&&a.slice(0,-1).join('.')===b.slice(0,-1).join('.')&&(b[b.length-1]-a[a.length-1])>1)gaps.push(`${rows[i-1].version} → ${rows[i].version}`);}return gaps;}
 export function moveChainEntry(rows:ChainEntry[],index:number,delta:number){const next=index+delta;if(index<0||next<0||index>=rows.length||next>=rows.length||rows.some(r=>r.state!=='queued'))return rows;const copy=[...rows];[copy[index],copy[next]]=[copy[next],copy[index]];return copy;}
 export function nextChainEntry(rows:readonly ChainEntry[]){return rows.find(r=>r.state==='queued'||r.state==='error');}
-export async function archiveChainEntry(projectId:string,chainId:string,position:number,row:ChainEntry,policy:ChainPolicy,rules:readonly string[],persist=saveSnapshot):Promise<SnapshotManifest>{
+export async function archiveChainEntry(projectId:string,chainId:string,position:number,row:ChainEntry,policy:ChainPolicy,rules:readonly string[],persist=saveSnapshot,rootName?:string):Promise<SnapshotManifest>{
  if(!chainVersionKey(row.version)||row.version.length>100||/[\r\n\0]/.test(row.version))throw Error('Versión inválida.');
  if(!/\.zip$/i.test(row.file.name))throw Error('Solo se admiten ZIP.');
  const source=fromFiles([row.file]),paths=await inspectDeliveryPaths(source);
  if(paths.some(p=>p.split('/').pop()?.toLowerCase()===PROTOCOL_MANIFEST))throw Error('El ZIP usa un protocolo de entrega con base obligatoria. Impórtalo individualmente hasta que el ejecutor secuencial pueda verificar esa base.');
- const collector=captureCollector();const preview=await analyzeDelivery(source,[],'',row.full,rules,row.strip,collector.capture);
+ const strip=row.strip||detectRootWrapper(paths.filter(p=>!excludedPath(p,rules)),rootName);
+ const collector=captureCollector();const preview=await analyzeDelivery(source,[],'',row.full,rules,strip,collector.capture);
  const m=createSnapshot(projectId,'delivery',`Cadena · ${row.version} · ${row.file.name}`,preview.files,rules,{version:row.version.trim()});
- m.chain={schema:1,chainId,position,archive:row.file.name,full:row.full,strip:row.strip,policy:{...policy}};
+ m.chain={schema:1,chainId,position,archive:row.file.name,full:row.full,strip,policy:{...policy}};
  await persist(m,{files:preview.files,blobs:collector.blobs});return m;
 }
 
 /** Process in order, never advance on an unresolved error unless explicitly authorized. */
 export async function processChain(rows:readonly ChainEntry[],policy:ChainPolicy,archive:(row:ChainEntry,position:number)=>Promise<string>,publish:(rows:ChainEntry[])=>void,shouldStop:()=>boolean=()=>false){
  const queue=rows.map(r=>({...r}));for(let i=0;i<queue.length;i++){if(shouldStop())break;const row=queue[i];if(row.state==='archived'||row.state==='skipped')continue;try{const snapshotId=await archive(row,i+1);queue[i]={...row,state:'archived',snapshotId,error:undefined};}catch(e){queue[i]={...row,state:policy.onError==='skip'?'skipped':'error',error:e instanceof Error?e.message:String(e)};}publish([...queue]);if(queue[i].state==='error')break;}return queue;
+}
+
+/** Only remove a common directory matching the linked project root, never src/ or engine/ by guess. */
+export function detectRootWrapper(paths:readonly string[],rootName?:string):number {
+ if(!rootName||!paths.length)return 0;const root=rootName.toLowerCase();let n=0;let current=[...paths];while(current.every(p=>p.includes('/')&&p.split('/')[0].toLowerCase()===root)&&n<16){current=current.map(p=>p.slice(p.indexOf('/')+1));n++;}return n;
 }

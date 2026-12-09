@@ -1,4 +1,5 @@
 // Portable browser -> desktop transfer. Filesystem handles are origin-bound and never serialized.
+import {validateNestedCatalog} from "../projects/nested-projects";
 import {parseAnnotations} from "../development/visual-annotations";
 import {parseBoard} from "../development/idea-board";
 export const profileKeys=['silvana-projects','silvana-causal-actions','silvana-progression','silvana-tasks','silvana-habits','silvana-sense','silvana-activities','silvana-financial-goals','silvana-finances','silvana-calendar','silvana-goals','pairtial-development-v1','silvana-streaks','silvana-planner-preferences','silvana-planner','silvana-academy','pairtial-pearl-demo-v1'] as const;
@@ -34,6 +35,7 @@ function checkStorage(key:string,value:unknown){
  if(key.startsWith(boardPrefix)){const id=JSON.parse(key.slice(boardPrefix.length));if(typeof id!=='string'||!id||JSON.stringify(id)!==key.slice(boardPrefix.length)||!value)throw Error('Identidad de tablero inválida.');parseBoard(value,id);return;}
  if(key==='pairtial-pearl-demo-v1'){if(!['loaded','removed'].includes(value))throw Error('Estado de demo inválido.');return;}
  const parsed=JSON.parse(value);if(!parsed||typeof parsed.state!=='object'||!parsed.state||Array.isArray(parsed.state))throw Error('Estado de proyecto inválido: '+key);
+ if(key==='silvana-projects'&&Object.prototype.hasOwnProperty.call(parsed.state,'nestedProjects'))validateNestedCatalog(parsed.state.projects,parsed.state.nestedProjects);
 }
 export function hasProfile(){return storedProfileKeys().length>0;}
 // Digest the entire serialized payload, including metadata; not a signature.

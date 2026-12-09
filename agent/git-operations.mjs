@@ -8,8 +8,8 @@ const digest=v=>createHash('sha256').update(v).digest('hex');
 async function absent(p,reject){try{await lstat(p);reject(409,'Repositorio ocupado, operación Git en curso o recuperación pendiente.');}catch(e){if(e.code!=='ENOENT')throw e;}}
 async function indexHash(root,reject){const p=path.join(root.root,'.git','index');try{const s=await lstat(p);if(!s.isFile()||s.isSymbolicLink()||s.nlink!==1||s.size>32*1024*1024||(process.platform==='win32'?(await realpath(p)).toLowerCase()!==p.toLowerCase():await realpath(p)!==p))reject(409,'Índice Git no admitido.');return digest(await readFile(p));}catch(e){if(e.code==='ENOENT')return null;throw e;}}
 export async function gitOperation(ctx,body,execute=false){const {root,executable,reject,parts,read,backup}=ctx;
- if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).some(k=>!['root','operation','paths','message','branch','fingerprint','confirm'].includes(k)))reject(400,'Solicitud Git inválida.');
- const op=body.operation;if(!['stage','unstage','commit','branch','switch','build-commit'].includes(op))reject(400,'Operación Git no admitida.');
+ if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).some(k=>!['root','operation','paths','message','branch','fingerprint','confirm','resumePrepared','allowEmpty'].includes(k)))reject(400,'Solicitud Git inválida.');
+ const op=body.operation;if((body.resumePrepared!==undefined||body.allowEmpty!==undefined)&&(op!=='build-commit'||body.resumePrepared!==undefined&&typeof body.resumePrepared!=='boolean'||body.allowEmpty!==undefined&&typeof body.allowEmpty!=='boolean'))reject(400,'Opciones de recuperación inválidas.');if(!['stage','unstage','commit','branch','switch','build-commit'].includes(op))reject(400,'Operación Git no admitida.');
  if(execute&&(body.confirm!==true||typeof body.fingerprint!=='string'))reject(400,'Confirmación y propuesta requeridas.');
  await backupRoot(backup);await absent(path.join(backup.root,root.id+'.lock'),reject);
  const gitDir=path.join(root.root,'.git');await plainRepository(root,ctx.resolveEntry,reject);for(const marker of ['index.lock','HEAD.lock','MERGE_HEAD','CHERRY_PICK_HEAD','REVERT_HEAD','rebase-merge','rebase-apply','sequencer','BISECT_START'])await absent(path.join(gitDir,marker),reject);
@@ -18,9 +18,10 @@ export async function gitOperation(ctx,body,execute=false){const {root,executabl
  if(op==='build-commit'){
   message=body.message;branch=body.branch??state.branch;
   if(typeof message!=='string'||!message.trim()||message.length>1000||/[\x00-\x08\x0b-\x1f\x7f]/.test(message))reject(400,'Mensaje inválido.');
-  if((!state.head&&branch!==state.branch)||state.moreBranches||typeof branch!=='string'||branch.length>100||!/^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(branch))reject(400,'Rama inválida.');
+  if((!state.head&&branch!==state.branch)||(state.moreBranches&&branch!==state.branch)||typeof branch!=='string'||branch.length>100||!/^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(branch))reject(400,'Rama inválida.');
   await git(['check-ref-format','--branch',branch]);const target=state.branches.find(b=>b.name===branch);if(target&&target.hash!==state.head)reject(409,'La rama destino tiene otra base; integración manual requerida.');
-  if(!Array.isArray(paths)||!paths.length||paths.length>100||new Set(paths).size!==paths.length||state.changes.length!==paths.length||state.changes.some(c=>!paths.includes(c.path)||![' M','??'].includes(c.index+c.worktree)))reject(409,'Solo cambios explícitos sin índice previo.');
+  const resume=body.resumePrepared===true&&branch===state.branch;const allowEmpty=body.allowEmpty===true&&!!state.head&&branch===state.branch;
+  if(!Array.isArray(paths)||!paths.length&&!allowEmpty||paths.length>2500||new Set(paths).size!==paths.length||state.changes.length!==paths.length||state.changes.some(c=>!paths.includes(c.path)||!(resume?[' M','??','M ','A ','MM','AM']:[' M','??']).includes(c.index+c.worktree)))reject(409,'Solo cambios explícitos de la build; comprueba el índice.');
   for(const p of paths){parts(p);const file=await read(root,p);details.push({path:p,sha256:digest(file.buffer)});}
   args=['add','--',...paths];
  }else if(op==='stage'||op==='unstage'){
@@ -42,7 +43,7 @@ export async function gitOperation(ctx,body,execute=false){const {root,executabl
  }
  const identity=['commit','build-commit'].includes(op)?await commitIdentity(executable,root,reject):null;
  const commitArgs=identity?['-c','user.name='+identity['user.name'],'-c','user.email='+identity['user.email']]:[];
- const fingerprint=digest(JSON.stringify({identity,root:root.id,op,paths,message,branch,index,head:state.head,current:state.branch,branches:state.branches,changes:state.changes,details}));
+ const fingerprint=digest(JSON.stringify({identity,root:root.id,op,paths,message,branch,resumePrepared:body.resumePrepared===true,allowEmpty:body.allowEmpty===true,index,head:state.head,current:state.branch,branches:state.branches,changes:state.changes,details}));
  const proposal={rootId:root.id,operation:op,head:state.head,branch:state.branch,targetBranch:branch,message,details,fingerprint};
  if(!execute)return proposal;if(body.fingerprint!==fingerprint||await indexHash(root,reject)!==index)reject(409,'La propuesta Git quedó desactualizada. Inspecciona nuevamente.');
  await absent(path.join(backup.root,root.id+'.lock'),reject);
@@ -50,8 +51,8 @@ export async function gitOperation(ctx,body,execute=false){const {root,executabl
  if(op==='build-commit'){
   await git([...commitArgs,'var','GIT_AUTHOR_IDENT']);await git([...commitArgs,'var','GIT_COMMITTER_IDENT']);
   if(branch!==state.branch){const target=state.branches.find(b=>b.name===branch);await git(target?['switch','--no-guess','--no-overwrite-ignore',branch]:['switch','--no-overwrite-ignore','-c',branch]);}
-  await git(args);const staged=await inspectGit(ctx);if(staged.branch!==branch||staged.head!==state.head||staged.changes.length!==paths.length||staged.changes.some(c=>!paths.includes(c.path)||!['M','A'].includes(c.index)||c.worktree!==' '))reject(409,'Índice inesperado; inspecciona Git manualmente.');
+  for(let i=0;i<paths.length;i+=40)await git(['add','--',...paths.slice(i,i+40)]);const staged=await inspectGit(ctx);if(staged.branch!==branch||staged.head!==state.head||staged.changes.length!==paths.length||staged.changes.some(c=>!paths.includes(c.path)||!['M','A'].includes(c.index)||c.worktree!==' '))reject(409,'Índice inesperado; inspecciona Git manualmente.');
   for(const d of details){if(digest((await read(root,d.path)).buffer)!==d.sha256)reject(409,'Los archivos cambiaron durante la preparación.');const expected=(await git(['hash-object','--',d.path])).trim();const indexed=(await git(['rev-parse','--verify',':'+d.path])).trim();if(expected!==indexed)reject(409,'El contenido preparado no coincide con el archivo revisado.');}
-  await git([...commitArgs,'commit','--no-verify','--no-gpg-sign','-m',message]);
+  await git([...commitArgs,'commit','--no-verify','--no-gpg-sign',...(!paths.length&&body.allowEmpty===true?['--allow-empty']:[]),'-m',message]);
  }else await git(op==='commit'?[...commitArgs,...args]:args);const result=await inspectGit(ctx);return {...proposal,completedAt:new Date().toISOString(),result};
 }

@@ -1,5 +1,6 @@
 import {HoldConfirm} from '../features/pearl/HoldConfirm';
 import {desktopBridge} from '../features/desktop/bridge';
+import {assertNoNestedChildren} from '../features/projects/nested-projects';
 import {removeProjectData} from '../features/projects/project-deletion';
 import { BuildCalendar } from "../features/development/BuildCalendar";
 import { BranchExplorer } from "../features/development/BranchExplorer";
@@ -121,7 +122,10 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
   const handleId=workspace.binding?.handleId;
   const canDeleteSource=!!desktopBridge()&&!!handleId?.startsWith('agent:')&&!Object.entries(useDevelopmentStore.getState().projects).some(([id,w])=>id!==project.id&&w.binding?.handleId===handleId);
   async function handleDelete(){if(!project||deleteBusy||importBusyRef.current)return;setDeleteBusy(true);setDeleteError('');try{
+    const assertCanDelete=()=>{const state=useProjectsStore.getState();assertNoNestedChildren(state.projects,state.nestedProjects,project.id);};
+    assertCanDelete();
     await desktopBridge()?.projectDeletionReady();
+    assertCanDelete();
     if(deleteMode==='all'){if(!canDeleteSource||!handleId)throw Error('Carpeta física no disponible.');const result=await desktopBridge()!.deleteProjectSource(handleId.slice(6));if(!result.deleted)return;setDeleteMode('data');if(result.warning)window.alert(result.warning);}
     await removeProjectData(project.id);
     tasks.filter(t=>t.projectId===project.id).forEach(t=>setTaskProject(t.id,null));deleteProject(project.id);navigate('/projects');

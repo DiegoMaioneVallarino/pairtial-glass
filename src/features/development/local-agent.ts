@@ -82,7 +82,7 @@ export interface GitObservation {rootId:string;observedAt:string;head:string|nul
 export async function inspectAgentGit(handleId:string):Promise<GitObservation>{const c=connection,root=c?.roots.find(r=>agentHandleId(r.id)===handleId);if(!c?.git||!root)throw new Error('Conecta el agente con --git-executable y la raíz vinculada.');const data=await (await request(c,'/v1/git',{root:root.id})).json();current(c);if(data.rootId!==root.id||!Array.isArray(data.branches)||!Array.isArray(data.commits)||!Array.isArray(data.changes)||data.commits.length>100||data.branches.length>200||data.changes.length>10000)throw new Error('Respuesta Git incompatible.');return data;}
 
 export type GitOperation='stage'|'unstage'|'commit'|'branch'|'switch'|'build-commit';
-export interface GitOperationInput {operation:GitOperation;paths?:string[];message?:string;branch?:string}
+export interface GitOperationInput {operation:GitOperation;paths?:string[];message?:string;branch?:string;resumePrepared?:boolean;allowEmpty?:boolean}
 export interface GitProposal {rootId:string;operation:GitOperation;head:string|null;branch:string|null;targetBranch:string|null;message:string|null;details:{path:string;sha256?:string}[];fingerprint:string}
 export async function agentGitOperation(handleId:string,input:GitOperationInput,proposal?:GitProposal):Promise<GitProposal & {completedAt?:string;result?:GitObservation}>{
  const c=connection,root=c?.roots.find(r=>agentHandleId(r.id)===handleId);if(!c?.gitWrite||!root)throw new Error('Conecta un agente con --git-write yes, Git y respaldos autorizados.');
