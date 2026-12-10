@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
+require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,f);
+const {recoveryInventory,recoverySection}=require('../src/features/development/history-recovery.ts');
+const a='a'.repeat(64),b='b'.repeat(64);const current=[{path:'src/a.ts',sha256:a,size:1},{path:'lucid-build/soul/n-features.csv',sha256:a,size:1},{path:'old.txt',sha256:b,size:1}];
+const plan={changes:[{path:'src/a.ts',before:a,after:b,size:2,kind:'replace'},{path:'new.txt',before:null,after:a,size:1,kind:'create'},{path:'old.txt',before:b,after:null,size:0,kind:'remove'}]};
+assert.deepEqual(recoveryInventory(plan,current,[]),[{path:'src/a.ts',sha256:b,size:2},current[1],{path:'new.txt',sha256:a,size:1}]);console.log('PASS expected inventory preserves untouched Soul and applies selected changes');
+assert.throws(()=>recoveryInventory({...plan,changes:[{...plan.changes[0],before:b}]},current,[]),/referencia/);console.log('PASS reject stale baseline');
+assert.throws(()=>recoveryInventory(plan,current,['src']),/excluida/);console.log('PASS reject excluded path');
+assert.throws(()=>recoveryInventory({changes:[{path:'SRC/A.ts',before:null,after:b,size:2}]},current,[]));console.log('PASS reject portable path collision');
+assert.equal(recoverySection('lucid-build/soul/a.json'),'Soul');assert.equal(recoverySection('lucid-build/last-update/commit.json'),'Last Update');assert.equal(recoverySection('src/a.ts'),'Código y archivos');console.log('PASS metadata classification');
+for(const f of ['local-agent.ts','history-recovery.ts','HistoryRecoveryPanel.tsx','development.store.ts','GitIntegration.tsx','SemanticGitHistory.tsx'].map(x=>'src/features/development/'+x).concat('src/pages/NestedProjectPage.tsx','src/components/layout/Sidebar.tsx'))assert.deepEqual(ts.transpileModule(fs.readFileSync(f,'utf8'),{fileName:f,reportDiagnostics:true,compilerOptions:{jsx:ts.JsxEmit.ReactJSX,module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).diagnostics,[]);
+console.log('5 inventory tests passed; 8 TS/TSX syntax checks');

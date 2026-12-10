@@ -1,61 +1,91 @@
 {
   "schemaVersion": 1,
   "projectId": "pairtial-glass",
-  "buildId": "B039",
-  "version": "0.40.39",
-  "summary": "Associate archived builds and declared domains/features with exact Git receipts, expose read-only grouped root history and distinguish CI from publication.",
+  "buildId": "B040",
+  "version": "0.40.40",
+  "summary": "Recover historical Git tracked files and Precursor metadata within an authorized scope without rewriting history.",
   "files": {
     "created": [
       {
-        "path": "src/features/development/semantic-git.ts",
-        "reason": "Join exact commit receipts, archived metadata, domain audit and public Actions responses.",
+        "path": "agent/git-history-recovery.mjs",
+        "reason": "Plan and execute scoped historical blob recovery through the existing journal.",
         "features": []
       },
       {
-        "path": "src/features/development/SemanticGitHistory.tsx",
-        "reason": "Render semantic history, remote tracking and separate CI states.",
+        "path": "src/features/development/history-recovery.ts",
+        "reason": "Calculate expected full admitted inventory and classify historical metadata.",
         "features": []
       },
       {
-        "path": "tests/semantic-git.cjs",
-        "reason": "Test receipt identity, scope isolation, metadata and CI behavior.",
+        "path": "src/features/development/HistoryRecoveryPanel.tsx",
+        "reason": "Preview and select historical changes, capture snapshots and verify the resulting workspace.",
         "features": []
       },
       {
-        "path": "docs/PRECURSOR_SEMANTIC_GIT_V1.md",
-        "reason": "Document semantic Git source boundaries and limitations.",
+        "path": "tests/git-history-recovery.mjs",
+        "reason": "Exercise native recovery over real repositories and nested scopes.",
+        "features": []
+      },
+      {
+        "path": "tests/history-recovery.cjs",
+        "reason": "Check inventory reconciliation and TS syntax.",
+        "features": []
+      },
+      {
+        "path": "docs/PRECURSOR_SEMANTIC_RECOVERY_V1.md",
+        "reason": "Document behavior, limitations and native protocol.",
         "features": []
       }
     ],
     "modified": [
       {
+        "path": "agent/git-integration.mjs",
+        "reason": "Support bounded binary output for Git object reads.",
+        "features": []
+      },
+      {
+        "path": "agent/local-agent.mjs",
+        "reason": "Expose authenticated history preview and execute routes with native scope and write checks.",
+        "features": []
+      },
+      {
+        "path": "src/features/development/local-agent.ts",
+        "reason": "Connect typed history recovery requests to the authorized agent capability.",
+        "features": []
+      },
+      {
+        "path": "src/features/development/development.store.ts",
+        "reason": "Persist local historical recovery receipts.",
+        "features": []
+      },
+      {
         "path": "src/features/development/GitIntegration.tsx",
-        "reason": "Extend existing Git history and support read-only grouped roots.",
+        "reason": "Add recovery to selected Git commit in ordinary projects.",
+        "features": []
+      },
+      {
+        "path": "src/features/development/SemanticGitHistory.tsx",
+        "reason": "Add recovery to recorded module commits.",
         "features": []
       },
       {
         "path": "src/pages/NestedProjectPage.tsx",
-        "reason": "Reuse semantic history for module receipts.",
-        "features": []
-      },
-      {
-        "path": "src/pages/ProjectDetailPage.tsx",
-        "reason": "Expose protected parent Git consultation without enabling mutations.",
+        "reason": "Pass the module identity and repository context.",
         "features": []
       },
       {
         "path": "src/components/layout/Sidebar.tsx",
-        "reason": "Update displayed Glass build identifier.",
+        "reason": "Display v0.40.40.",
         "features": []
       },
       {
         "path": "package.json",
-        "reason": "Update glassBuild without changing dependencies or npm SemVer.",
+        "reason": "Update glassBuild without changing dependency declarations.",
         "features": []
       },
       {
         "path": "docs/DEVELOPMENT_PROGRESS.md",
-        "reason": "Record implementation, validation and next milestone.",
+        "reason": "Record implementation and validation.",
         "features": []
       }
     ],
@@ -69,8 +99,8 @@
     "deprecated": []
   },
   "technicalChanges": [
-    "Exact hash joins with archived source snapshots",
-    "Separate publication receipts and explicit public Actions query",
-    "Read-only Git for protected parents and recorded module history"
+    "Native historical Git comparison and safe restore",
+    "Scoped recovery with journal and full reference verification",
+    "Historical metadata classified independently from verification evidence"
   ]
 }

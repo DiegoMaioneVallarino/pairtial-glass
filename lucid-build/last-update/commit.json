@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "projectId": "pairtial-glass",
-  "version": "0.40.39",
-  "previousVersion": "0.40.38",
+  "version": "0.40.40",
+  "previousVersion": "0.40.39",
   "buildType": "partial",
-  "roadmapBuildId": "B039",
+  "roadmapBuildId": "B040",
   "commit": {
-    "message": "feat(v0.40.39): integrate semantic Git history, scoped build receipts, remote tracking and independent GitHub Actions inspection"
+    "message": "feat(v0.40.40): recover scoped historical Git content and Precursor metadata with verified snapshots and reversible journals"
   }
 }

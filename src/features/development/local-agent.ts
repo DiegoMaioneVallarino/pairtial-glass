@@ -175,3 +175,25 @@ export async function runScopedTest(session:Awaited<ReturnType<typeof openScoped
  if(job.terminationWarning)return 'incomplete';if(job.state==='failed')return 'failed';if(job.state!=='passed'||job.exitCode!==0)return 'incomplete';
  if(command.reporter==='node-test'&&(!job.testReport?.complete||job.testReport.invalid||!job.testReport.summary?.success))return 'incomplete';return 'passed';
 }
+
+export interface HistoryRecoveryChange {path:string;kind:'create'|'replace'|'remove';before:string|null;after:string|null;size:number}
+export interface HistoryRecoveryPlan {rootId:string;repositoryRootId:string;head:string;branch:string;target:string;changes:HistoryRecoveryChange[];excluded:{outside:number;protected:number};fingerprint:string}
+export interface HistoryRecoveryReceipt {id:string;deliveryId:string;rootId:string;backupName:string;files:{path:string;sha256:string|null}[];completedAt:string}
+/** Reuse the scope capability and the exact native topology; never use a module as a Git repository. */
+export async function openHistoryRecovery(repositoryHandle:string,relativePath:string,scopes:string[]){
+ const c=connection,root=c?.roots.find(r=>agentHandleId(r.id)===repositoryHandle);
+ if(!c?.git||c.mode!=='safe-apply'||!root)throw Error('Conecta el agente con Git y respaldos autorizados.');
+ const scoped=relativePath?await openScopedBuildWorkspace(repositoryHandle,relativePath,scopes):undefined;
+ current(c);const id=scoped?scoped.id.slice(6):root.id,handle=scoped?.handle??openAgentRoot(repositoryHandle);
+ if(!handle)throw Error('Raíz no disponible.');
+ async function post(target:string,selected?:string[],plan?:HistoryRecoveryPlan):Promise<HistoryRecoveryPlan & {receipt?:HistoryRecoveryReceipt}>{
+  current(c!);if(plan&&(!c!.gitWrite||plan.rootId!==id||plan.target!==target))throw Error('Escritura Git no autorizada o propuesta de otro ámbito.');
+  const res=await agentFetch(c!,`/v1/history/${plan?'execute':'preview'}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({root:id,target,scopes,...(selected?{selected}:{}),...(plan?{confirm:true,fingerprint:plan.fingerprint}:{})}),signal:AbortSignal.timeout(180000)});
+  const value=await res.json();current(c!);if(!res.ok)throw Error(value.error??`HTTP ${res.status}`);
+  const validHash=(v:unknown)=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+  if(value.rootId!==id||value.repositoryRootId!==root!.id||value.target!==target||!validHash(value.fingerprint)||!Array.isArray(value.changes)||value.changes.length>2500||new Set(value.changes.map((x:HistoryRecoveryChange)=>x.path)).size!==value.changes.length||value.changes.some((x:HistoryRecoveryChange)=>!x||safePath(x.path)!==x.path||!['create','replace','remove'].includes(x.kind)||!(x.before===null||validHash(x.before))||!(x.after===null||validHash(x.after))||!Number.isSafeInteger(x.size)||x.size<0))throw Error('Respuesta de recuperación incompatible.');
+  if(plan){const r=value.receipt,expected=new Map(plan.changes.map(x=>[x.path,x.after]));if(value.fingerprint!==plan.fingerprint||!r||r.rootId!==id||typeof r.id!=='string'||r.backupName!==`apply-${r.id}`||typeof r.completedAt!=='string'||!Array.isArray(r.files)||r.files.length!==expected.size||new Set(r.files.map((x:{path:string})=>x.path)).size!==expected.size||r.files.some((x:{path:string;sha256:string|null})=>!expected.has(x.path)||expected.get(x.path)!==x.sha256))throw Error('Recibo incierto; inspecciona el journal antes de reintentar.');}
+  return value;
+ }
+ return {id:agentHandleId(id),handle,writable:!!c.gitWrite,preview:(target:string,selected?:string[])=>post(target,selected),execute:(plan:HistoryRecoveryPlan,selected?:string[])=>post(plan.target,selected,plan)};
+}
