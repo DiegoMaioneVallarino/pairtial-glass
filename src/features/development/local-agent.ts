@@ -120,3 +120,19 @@ export async function agentGitSetup(handleId:string,url:string,proposal?:GitSetu
  const c=connection,root=c?.roots.find(r=>agentHandleId(r.id)===handleId);if(!c?.gitWrite||!root)throw Error('Se requiere autorización Git de escritura.');
  const res=await agentFetch(c,`/v1/git/${proposal?'execute':'preview'}`,{method:'POST',headers:{Authorization:`Bearer ${c.token}`,'Content-Type':'application/json'},body:JSON.stringify({root:root.id,operation:'remote-setup',url,...(proposal?{confirm:true,fingerprint:proposal.fingerprint}:{})}),cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(120000)});const data=await res.json();current(c);if(!res.ok)throw Error(data.error??`HTTP ${res.status}`);if(data.rootId!==root.id||data.operation!=='remote-setup'||data.url!==url||!/^[a-f0-9]{64}$/.test(data.fingerprint)||proposal&&(!data.completedAt||data.fingerprint!==proposal.fingerprint||data.result?.rootId!==root.id))throw Error('Respuesta de conexión incierta. Actualiza Git.');return data;
 }
+
+export interface NestedScopeInspection {relativePath:string;entries:{name:string;kind:'file'|'directory'}[];mode:'read-only'}
+/** Read-only discovery; deliberately never returns a general-purpose root handle. */
+export async function inspectNestedScope(repositoryHandleId:string,relativePath:string):Promise<NestedScopeInspection>{
+ const c=connection,root=c?.roots.find(r=>agentHandleId(r.id)===repositoryHandleId);
+ if(!c||!root)throw Error('Conecta y autoriza el repositorio padre en el agente local.');
+ const data=await (await request(c,'/v1/scopes',{root:root.id})).json();current(c);
+ if(!Array.isArray(data.scopes))throw Error('Catálogo nativo de ámbitos incompatible.');
+ const matches=data.scopes.filter((s:unknown)=>!!s&&typeof s==='object'&&'relativePath' in s&&s.relativePath===relativePath);
+ if(matches.length!==1)throw Error('La carpeta no está autorizada como ámbito nativo en esta sesión.');
+ const scope=matches[0];
+ if(!/^[a-f0-9]{64}$/.test(scope.id)||scope.repositoryRootId!==root.id||scope.mode!=='read-only'||scope.gitMode!=='shared'||c.roots.some(r=>r.id===scope.id))throw Error('Identidad nativa de módulo incompatible.');
+ const listing=await (await request(c,'/v1/entries',{root:scope.id,path:''})).json();current(c);
+ if(!Array.isArray(listing.entries)||listing.entries.length>10000||listing.entries.some((e:{name:string;kind:string})=>!e||typeof e.name!=='string'||e.name.includes('/')||safePath(e.name)!==e.name||!['file','directory'].includes(e.kind)))throw Error('Inventario nativo de módulo incompatible.');
+ return {relativePath,mode:'read-only',entries:listing.entries.map((e:{name:string;kind:'file'|'directory'})=>({name:e.name,kind:e.kind}))};
+}

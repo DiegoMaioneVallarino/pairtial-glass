@@ -22,7 +22,7 @@ import {VisualFeedback} from './VisualFeedback';
 import {UserTestStudio} from './UserTestStudio';
 const labels={received:'Recibida',applied:'Aplicada',verified:'Validación registrada',failed:'Pruebas fallidas',abandoned:'Descartada'};
 export function CreativeWorkspace({projectId,workspace,deliveryId,onOpen,onImport}:{projectId:string;workspace:Workspace;deliveryId:string|null;onOpen:(tab:WorkspaceTab,id?:string)=>void;onImport:()=>void}){
- const navigate=useNavigate();const onReturnOrigin=(id:string)=>navigate(`/projects/${id}`);
+ const navigate=useNavigate();const onReturnOrigin=(id:string)=>navigate(`/projects/${id}?tab=playground`);
  const {selected,current,canTest,restored}=creativeSelection(workspace,deliveryId);
  const [viewer,setViewer]=useState(!selected||!!selected&&hasPreparedLaunch(projectId,selected.id)),[evidenceRevision,setEvidenceRevision]=useState(0);
  const handle=workspace.binding?.handleId;let initial=false;if(handle&&!selected)try{initial=initialViewerTarget(workspace,handle);}catch{/* reference unavailable */}const canView=!!desktopBridge()&&!!handle?.startsWith('agent:')&&(current&&!!selected||initial);

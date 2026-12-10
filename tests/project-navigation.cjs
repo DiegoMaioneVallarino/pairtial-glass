@@ -6,8 +6,8 @@ const primary=['overview','specs','style','files','versions','branches','tests',
 const legacy=['develop','docs','requirements','capabilities','coverage','tasks','events','sense'];
 assert.deepEqual([...workspaceTabs].sort(),[...primary,...legacy].sort());
 for(const tab of [...primary,...legacy]){assert.equal(readWorkspaceTab(tab),tab);assert.equal((source.match(new RegExp('\\["'+tab+'","','g'))||[]).length,1);}
-assert.equal(readWorkspaceTab(null),'playground');assert.equal(readWorkspaceTab('unknown'),'playground');
+assert.equal(readWorkspaceTab(null),'overview');assert.equal(readWorkspaceTab('unknown'),'playground');
 assert.ok(source.indexOf('["overview","Dashboard"')<source.indexOf('["specs","Specs"'));
-assert.ok(source.includes('disabled={importBusy}'));assert.ok(source.includes('if(importBusyRef.current)return'));
+assert.ok(source.includes('disabled={importBusy}'));assert.ok(source.includes('if(importBusyRef.current||nestedHold)return'));
 assert.ok(source.includes('<BuildCalendar deliveries={workspace.deliveries}')); assert.ok(source.includes('<GitIntegration key='));
 console.log('PASS project navigation: all 18 destinations unique, existing URL compatibility, import guard and explicit future surfaces (static/domain)');

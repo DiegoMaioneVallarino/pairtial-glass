@@ -1,3 +1,5 @@
+import {NestedProjectsPanel} from "../features/projects/NestedProjectsPanel";
+import {rootHasNestedProjects} from "../features/projects/nested-navigation";
 import {HoldConfirm} from '../features/pearl/HoldConfirm';
 import {desktopBridge} from '../features/desktop/bridge';
 import {assertNoNestedChildren} from '../features/projects/nested-projects';
@@ -68,6 +70,11 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
   const projects = useProjectsStore(
     (state) => state.projects
   );
+  const nestedProjects=useProjectsStore(s=>s.nestedProjects);
+  // The legacy workspace assumes a root is the write destination. Never mount those tools
+  // for a registered module-bearing root until native coordination is wired in.
+  let nestedHold=false;
+  try{nestedHold=!!projectId&&rootHasNestedProjects(projects,nestedProjects,projectId);}catch{nestedHold=true;}
   const updateProject = useProjectsStore(
     (state) => state.updateProject
   );
@@ -83,7 +90,7 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
   const [deleting,setDeleting]=useState(false),[deleteMode,setDeleteMode]=useState<'data'|'all'>('data'),[deleteBusy,setDeleteBusy]=useState(false),[deleteError,setDeleteError]=useState('');
   const [editing, setEditing] = useState(false);
   const [logoError,setLogoError]=useState("");
-  const tab=readWorkspaceTab(searchParams.get("tab"));
+  const tab=nestedHold?"overview":readWorkspaceTab(searchParams.get("tab"));
   const [inspector,setInspector]=useState(false);
   const [importOpen,setImportOpen]=useState(false),[importBusy,setImportBusy]=useState(false);
   const importBusyRef=useRef(false);
@@ -94,8 +101,8 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
   currentNavigation.current={tab,setSearchParams};
   const mounted=useRef(false);
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
-  function setTab(next:WorkspaceTab, delivery?:string){if(importBusyRef.current)return;setImportOpen(false);setSearchParams(old=>{const p=new URLSearchParams(old);if(next==='playground')p.delete('tab');else p.set('tab',next);if(next!=='specs'||tab!=='specs')p.delete('dna');if(delivery&&(next==='versions'||next==='tests'||next==='playground'))p.set('delivery',delivery);else if(next!=='tests'&&next!=='versions'&&next!=='playground')p.delete('delivery');return p;});}
-  function openDna(id:DnaDocumentId|null){if(importBusyRef.current)return;setImportOpen(false);setSearchParams(old=>{const p=new URLSearchParams(old);p.set('tab','specs');p.delete('delivery');if(id)p.set('dna',id);else p.delete('dna');return p;});}
+  function setTab(next:WorkspaceTab, delivery?:string){if(importBusyRef.current||nestedHold)return;setImportOpen(false);setSearchParams(old=>{const p=new URLSearchParams(old);p.set('tab',next);if(next!=='specs'||tab!=='specs')p.delete('dna');if(delivery&&(next==='versions'||next==='tests'||next==='playground'))p.set('delivery',delivery);else if(next!=='tests'&&next!=='versions'&&next!=='playground')p.delete('delivery');return p;});}
+  function openDna(id:DnaDocumentId|null){if(importBusyRef.current||nestedHold)return;setImportOpen(false);setSearchParams(old=>{const p=new URLSearchParams(old);p.set('tab','specs');p.delete('delivery');if(id)p.set('dna',id);else p.delete('dna');return p;});}
   function selectDelivery(id:string){const current=currentNavigation.current;if(!mounted.current||!['versions','tests'].includes(current.tab))return;current.setSearchParams(old=>{const p=new URLSearchParams(old);p.set('delivery',id);return p;});}
   const workspace=useDevelopmentStore(s=>s.projects[projectId??""]??emptyWorkspace);
   const updateWorkspace=useDevelopmentStore(s=>s.update);
@@ -146,7 +153,7 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
           <small>Última entrega: {versionLabel} · Aplicada: {versionDetail}</small>
         </div></div>
 
-        <div className="sf-project-header-actions"><button type="button" aria-label="Herramientas del proyecto" title="Herramientas del proyecto" aria-expanded={inspector||tab!=="playground"} onClick={()=>{if(tab!=="playground"){setTab("playground");setInspector(false);}else setInspector(v=>!v);}}><PanelRight size={20}/></button>
+        <div className="sf-project-header-actions"><button type="button" aria-label="Herramientas del proyecto" title="Herramientas del proyecto" disabled={nestedHold} aria-expanded={inspector||tab!=="playground"} onClick={()=>{if(tab!=="playground"){setTab("playground");setInspector(false);}else setInspector(v=>!v);}}><PanelRight size={20}/></button>
           <button
             onClick={() => setEditing(!editing)}
             title="Editar proyecto"
@@ -155,7 +162,7 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
           </button>
 
           <button
-            disabled={importBusy||deleteBusy}
+            disabled={importBusy||deleteBusy||nestedHold}
             onClick={()=>{setDeleteMode('data');setDeleteError('');setDeleting(true);}}
             title="Eliminar proyecto"
           >
@@ -184,10 +191,10 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
       <aside className="pf-ws-nav pf-creative-inspector" hidden={!inspector&&tab==="playground"}>
         <nav aria-label="Secciones del proyecto">{([
           ["overview","Dashboard",LayoutDashboard],["specs","Specs",ClipboardList],["style","Style",Palette],["files","Files",FolderTree],["versions","Builds",Package],["branches","Branches",GitBranch],["tests","Tests",FlaskConical],["calendar","Calendar",CalendarDays],["playground","Aplicación",Monitor],["git","Git y evidencias",GitBranch]
-        ] as const).map(([key,label,Icon])=><button type="button" key={key} disabled={importBusy} aria-current={tab===key?'page':undefined} onClick={()=>setTab(key)}><Icon size={18}/><span>{label}</span>{key==='versions'&&<small>{workspace.deliveries.length}</small>}{key==='tests'&&summary.failed>0&&<small>{summary.failed}</small>}</button>)}</nav>
+        ] as const).map(([key,label,Icon])=><button type="button" key={key} disabled={importBusy||nestedHold&&key!=='overview'} aria-current={tab===key?'page':undefined} onClick={()=>setTab(key)}><Icon size={18}/><span>{label}</span>{key==='versions'&&<small>{workspace.deliveries.length}</small>}{key==='tests'&&summary.failed>0&&<small>{summary.failed}</small>}</button>)}</nav>
         <details className="pf-ws-legacy" open={(['develop','docs','requirements','capabilities','coverage','tasks','events','sense'] as string[]).includes(tab)||undefined}><summary>Más herramientas</summary><nav aria-label="Herramientas del proyecto">{([
           ["develop","Desarrollo",Plus],["docs","Contexto",BookOpen],["requirements","Requisitos",ClipboardList],["capabilities","Capacidades",Layers],["coverage","Cobertura",Grid3X3],["tasks","Tareas",ListTodo],["events","Eventos",Activity],["sense","Sense",Sparkles]
-        ] as const).map(([key,label,Icon])=><button type="button" key={key} disabled={importBusy} aria-current={tab===key?'page':undefined} onClick={()=>setTab(key)}><Icon size={18}/><span>{label}</span>{key==='docs'&&<small>{summary.documents}/3</small>}</button>)}</nav></details>
+        ] as const).map(([key,label,Icon])=><button type="button" key={key} disabled={importBusy||nestedHold&&key!=='overview'} aria-current={tab===key?'page':undefined} onClick={()=>setTab(key)}><Icon size={18}/><span>{label}</span>{key==='docs'&&<small>{summary.documents}/3</small>}</button>)}</nav></details>
         <div className="pf-ws-nav-foot"><span>{workspace.setup?.managed?'Repositorio gestionado':'Carpeta de trabajo'}</span><strong>{workspace.binding?.rootName??'Sin vincular'}</strong><small>{summary.baseline?'Referencia registrada':'Referencia pendiente'}</small></div>
       </aside>
       <div className="pf-ws-content">
@@ -201,7 +208,7 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
         <div>{contextDocuments.map(d=><span className="pf-context-item" key={d.key}>{hasDocument(workspace[d.key])?<CheckCircle size={15}/>:<Circle size={15}/>} {d.name}</span>)}</div>
         <div><button type="button" onClick={()=>setTab('docs')}>Editar documentos</button><button type="button" disabled={contextReady||contextCount(workspace)!==3} onClick={()=>{if(window.confirm('¿Confirmas que revisaste el contenido de los tres documentos maestros?'))updateWorkspace(project.id,w=>w.setup?{...w,setup:{...w.setup,reviewedAt:new Date().toISOString()}}:w);}}>Confirmar contexto</button>{project.status==='planning'&&<button type="button" disabled={!contextReady&&!workspace.setup?.managed} onClick={()=>updateProject(project.id,{status:'active'})}>Activar proyecto</button>}</div>
       </section>}
-      {tab==="overview"&&<><ProjectRoadmapOverview projectId={project.id} onOpenSpec={openDna}/><WorkspaceOverview workspace={workspace} onOpen={setTab}/><div className="pf-workspace-grid"><section className="sf-card sf-project-detail-summary">
+      {tab==="overview"&&<><NestedProjectsPanel parentId={project.id} disabled={importBusy||deleteBusy}/>{nestedHold&&<section className="sf-card pf-ws-card" role="status"><h3>Workspace temporalmente protegido</h3><p>Este proyecto contiene módulos registrados. Las herramientas de aplicación, Git y ejecución de este workspace quedan cerradas hasta integrar la autorización y coordinación nativas. El registro no protege escrituras externas a Glass.</p></section>}<ProjectRoadmapOverview projectId={project.id} onOpenSpec={openDna}/>{!nestedHold&&<WorkspaceOverview workspace={workspace} onOpen={setTab}/>}<div className="pf-workspace-grid"><section className="sf-card sf-project-detail-summary">
         <div className="sf-project-detail-top">
           <div>
             <span className="sf-muted">Progreso de tareas</span>
@@ -268,7 +275,7 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
           </p>
         )}
       </section><FocusTimer key={project.id} defaultProjectId={project.id}/><section className="sf-card pf-version-path"><h3>Tiempo vinculado</h3><strong>{formatDuration(entries.filter(e=>e.projectId===project.id).reduce((a,e)=>a+e.durationSeconds,0))}</strong><p className="sf-muted">Sesiones registradas en este proyecto.</p></section><DevelopmentActivity projectId={project.id}/></div></>}
-      <div hidden={tab!=="docs"} className="pf-ws-pane"><section className="sf-card pf-dev"><ContextStudio projectId={project.id}/></section></div>
+      {!nestedHold&&<><div hidden={tab!=="docs"} className="pf-ws-pane"><section className="sf-card pf-dev"><ContextStudio projectId={project.id}/></section></div>
       <div hidden={tab!=="requirements"} className="pf-ws-pane"><RequirementsRegistry projectId={project.id} onDelivery={id=>setTab("versions",id)}/></div>
       <div hidden={tab!=="capabilities"} className="pf-ws-pane"><CapabilityMap key={project.id} projectId={project.id} onRequirements={()=>setTab("requirements")}/></div>
       {tab==="coverage"&&<CoverageMatrix key={project.id} projectId={project.id} onRequirements={()=>setTab("requirements")} onTests={id=>setTab("tests",id)}/> }
@@ -282,7 +289,7 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
           projectId={project.id}
           goalId={project.goalId}
         />
-      </section>}
+      </section>}</>}
       </div></div>
     </div>
   );

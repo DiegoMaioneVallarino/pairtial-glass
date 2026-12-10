@@ -19,6 +19,7 @@ import { IntelligenceCenterPage } from "../pages/IntelligenceCenterPage";
 import { DiscoveryPage } from "../pages/DiscoveryPage";
 import { ProjectsPage } from "../pages/ProjectsPage";
 import { ProjectDetailPage } from "../pages/ProjectDetailPage";
+import { NestedProjectPage } from "../pages/NestedProjectPage";
 
 import { ProgressPage } from "../pages/ProgressPage";
 import { StatisticsPage } from "../pages/StatisticsPage";
@@ -81,6 +82,8 @@ export default function App() {
             path="projects/:projectId"
             element={<ProjectDetailPage />}
           />
+
+          <Route path="projects/:projectId/modules/:moduleId" element={<NestedProjectPage />}/>
 
           {/* Progreso y estadísticas */}
           <Route
