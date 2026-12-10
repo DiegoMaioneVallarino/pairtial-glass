@@ -1,10 +1,11 @@
 {
   "schemaVersion": 1,
   "projectId": "pairtial-glass",
-  "version": "0.40.37",
-  "previousVersion": "0.40.36",
+  "version": "0.40.38",
+  "previousVersion": "0.40.37",
   "buildType": "partial",
+  "roadmapBuildId": "B038",
   "commit": {
-    "message": "feat(v0.40.37): inspect Precursor change manifests, compare sequential build diffs and highlight active pipeline stages"
+    "message": "feat(v0.40.38): implement domain integrity, flexible development discipline, scoped semantic overrides and safe chain cancellation"
   }
 }

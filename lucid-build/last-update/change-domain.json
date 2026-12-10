@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "projectId": "pairtial-glass",
+  "buildId": "B038",
+  "targetVersion": "0.40.38",
+  "objective": "Introduce the approved domain integrity and override slice; proposed contract requires separate approval in Glass.",
+  "primaryDomain": "domain-integrity",
+  "secondaryDomains": [
+    "build-pipeline",
+    "process-recovery",
+    "development-interface",
+    "testing",
+    "documentation"
+  ],
+  "targetFeatures": [],
+  "allowedPaths": [
+    "src/features/development/change-domain.ts",
+    "src/features/development/chain-runner.ts",
+    "src/features/development/DevelopmentPanel.tsx",
+    "src/features/development/ScopedBuildPanel.tsx",
+    "src/features/development/SequentialBuildRunner.tsx",
+    "src/features/development/development.store.ts",
+    "src/features/development/ChangeInspector.tsx",
+    "src/components/layout/Sidebar.tsx",
+    "package.json",
+    "docs/DEVELOPMENT_PROGRESS.md",
+    "docs/PRECURSOR_CHANGE_DOMAIN_V1.md",
+    "tests/change-domain.cjs"
+  ],
+  "protectedPaths": [
+    "agent/**",
+    "desktop/**",
+    "scripts/**",
+    "src/features/projects/**",
+    "src/features/dashboard/**"
+  ],
+  "permissions": {
+    "createFiles": true,
+    "modifyFiles": true,
+    "deleteFiles": false,
+    "renameFiles": false,
+    "modifyArchitecture": false,
+    "modifyBranding": false,
+    "modifyDependencies": true,
+    "modifyNavigation": false
+  }
+}

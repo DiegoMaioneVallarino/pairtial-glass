@@ -1,71 +1,71 @@
 {
   "schemaVersion": 1,
   "projectId": "pairtial-glass",
-  "buildId": "B037",
-  "version": "0.40.37",
-  "summary": "Inspect declared and observed build changes before sequential application, without imposing domain gates.",
+  "buildId": "B038",
+  "version": "0.40.38",
+  "summary": "Introduce flexible domain controls and safe chain cancellation.",
   "files": {
     "created": [
       {
-        "path": "src/features/development/change-manifest.ts",
-        "reason": "Parse optional manifest v1 and compare its declarations to hash inventories without granting permissions.",
+        "path": "src/features/development/change-domain.ts",
+        "reason": "Parse and evaluate domain contracts, approvals and exceptions against observed changes.",
         "features": []
       },
       {
-        "path": "src/features/development/ChangeInspector.tsx",
-        "reason": "Render file differences, manifest warnings, feature declarations and filters.",
+        "path": "docs/PRECURSOR_CHANGE_DOMAIN_V1.md",
+        "reason": "Document the domain contract and override policy.",
         "features": []
       },
       {
-        "path": "docs/PRECURSOR_CHANGE_MANIFEST_V1.md",
-        "reason": "Document the schema and non-destructive comparison behavior.",
-        "features": []
-      },
-      {
-        "path": "tests/change-manifest.cjs",
-        "reason": "Add real ZIP and hash comparison regression tests.",
+        "path": "tests/change-domain.cjs",
+        "reason": "Exercise domain parser, mode decisions, override scoping and pre-write gate.",
         "features": []
       }
     ],
     "modified": [
       {
         "path": "src/features/development/chain-runner.ts",
-        "reason": "Extend adapter prepare contract with an optional inspection callback.",
+        "reason": "Gate each write, persist domain decision, pause and cancel at safe boundaries.",
         "features": []
       },
       {
         "path": "src/features/development/DevelopmentPanel.tsx",
-        "reason": "Report each root build comparison before applying.",
+        "reason": "Attach the fresh domain report to the root chain preflight.",
         "features": []
       },
       {
         "path": "src/features/development/ScopedBuildPanel.tsx",
-        "reason": "Report each module build comparison before applying.",
+        "reason": "Attach the fresh domain report to the scoped chain preflight.",
         "features": []
       },
       {
         "path": "src/features/development/SequentialBuildRunner.tsx",
-        "reason": "Expose a projected preview and live pre-apply report and identify active pipeline stages.",
+        "reason": "Expose three modes, contract approval, exception controls and local audit.",
         "features": []
       },
       {
-        "path": "src/features/development/build-chain.css",
-        "reason": "Style the inspector and reduced-motion-aware active stage highlighting.",
+        "path": "src/features/development/development.store.ts",
+        "reason": "Persist workspace discipline, approvals and bounded decision history.",
+        "features": []
+      },
+      {
+        "path": "src/features/development/ChangeInspector.tsx",
+        "reason": "Clarify domain control according to discipline.",
         "features": []
       },
       {
         "path": "src/components/layout/Sidebar.tsx",
-        "reason": "Update displayed Glass build version.",
+        "reason": "Display build version.",
         "features": []
       },
       {
         "path": "package.json",
-        "reason": "Update glassBuild while preserving npm SemVer and dependencies.",
+        "reason": "Update glassBuild identifier without changing npm SemVer.",
         "features": []
       },
       {
         "path": "docs/DEVELOPMENT_PROGRESS.md",
-        "reason": "Record the implementation, tests and remaining integration limits.",
+        "reason": "Record implementation, limitations and validation.",
         "features": []
       }
     ],
@@ -79,9 +79,9 @@
     "deprecated": []
   },
   "technicalChanges": [
-    "Parse optional root change manifests",
-    "Compute sequential SHA-256 inventory differences",
-    "Render a filterable inspector and active stage motion",
-    "Preserve existing non-destructive application rules"
+    "Three development discipline modes",
+    "Independent approval of normalized domain contract",
+    "Scoped exceptions and pre-write gate",
+    "Safe boundary cancellation and local decision history"
   ]
 }
