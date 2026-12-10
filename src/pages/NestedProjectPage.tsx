@@ -1,3 +1,4 @@
+import {SoulPanel} from '../features/development/SoulPanel';
 import {useState,useEffect,useRef,type CSSProperties} from 'react';
 import {Link,useParams,useNavigate} from 'react-router-dom';
 import {ArrowLeft,ChevronRight,FolderTree,Folder,FileText,GitBranch,Package,Monitor,ShieldCheck} from 'lucide-react';
@@ -45,6 +46,7 @@ function NestedDashboard({rootId,moduleId}:{rootId:string;moduleId:string}){
  {showRuntime&&rootHandle&&<ScopedRuntimePanel key={JSON.stringify([rootHandle,scope.buildRelativePath])} projectId={moduleId} repositoryProjectId={rootId} repositoryHandle={rootHandle} relativePath={scope.buildRelativePath}/>}
  {showBuilds&&rootHandle&&<ScopedBuildPanel key={JSON.stringify([rootHandle,scope.buildRelativePath])} projectId={moduleId} repositoryProjectId={rootId} repositoryHandle={rootHandle} relativePath={scope.buildRelativePath}/>}
  <section className="sf-card pf-ws-card"><h3><Package size={19}/> Versiones del módulo</h3><p>Última entrega: {summary.latest?.version??'Sin entregas'} · Última aplicada: {summary.applied?.version??'Sin aplicación comprobada'}</p><p>{workspace.deliveries.length} entregas registradas con la identidad de este módulo.</p></section>
+ <SoulPanel key={node.id} projectId={node.id} name={node.name} workspace={workspace}/>
  <NestedProjectsPanel parentId={node.id}/>
  {!view.children.length&&!storedWorkspace&&<section className="sf-card pf-ws-card"><button type="button" className="pf-ws-row" onClick={()=>setUnlinking(v=>!v)}>Desvincular módulo de Glass</button>{unlinking&&<><p>Solo se elimina el registro de este módulo vacío; la carpeta, el código y Git se conservan. Si era el último módulo registrado, el workspace del padre volverá a estar disponible. Las autorizaciones nativas ya configuradas no cambian.</p><div className="pf-nested-actions"><HoldConfirm onConfirm={unlink}>Desvincular registro</HoldConfirm><button type="button" className="pf-ws-row" onClick={()=>setUnlinking(false)}>Cancelar</button></div>{unlinkError&&<p role="alert">{unlinkError}</p>}</>}</section>}
  </div></div>;

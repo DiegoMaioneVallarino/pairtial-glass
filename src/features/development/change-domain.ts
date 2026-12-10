@@ -6,7 +6,7 @@ export type DevelopmentMode='free'|'assisted'|'controlled';
 const permissionKeys=['createFiles','modifyFiles','deleteFiles','renameFiles','modifyArchitecture','modifyBranding','modifyDependencies','modifyNavigation'] as const;
 export type ChangeDomain={schemaVersion:1;projectId:string;buildId:string;targetVersion:string;objective:string;primaryDomain:string;secondaryDomains:string[];targetFeatures:string[];allowedPaths:string[];protectedPaths:string[];permissions:Record<typeof permissionKeys[number],boolean>};
 export type DomainInspection={kind:'absent'|'invalid'|'present';domain?:ChangeDomain;warning?:string};
-export type DomainReport=ChangeReport & {domain:DomainInspection;baseDigest:string;fingerprint:string};
+export type DomainReport=ChangeReport & {domain:DomainInspection;baseDigest:string;fingerprint:string;soulIssues?:DomainIssue[]};
 export type DomainApproval={rootId:string;baseDigest:string;domain:ChangeDomain;approvedAt:string};
 export type DomainIssue={code:string;path?:string;message:string};
 export type DomainException={scope:'file'|'build'|'chain';rootId:string;chainId:string;fingerprint?:string;path?:string;snapshotIds?:string[];approvedAt:string};
@@ -40,5 +40,6 @@ export function evaluateDomain(mode:DevelopmentMode,report:DomainReport,rootId:s
   if(!d.permissions.modifyBranding&&p==='lucid-build/soul/style-alignments.md')add('branding','Alineamiento visual protegido.',f.path);
  }
  if(d&&m){for(const e of m.entries){if(e.operation==='deleted'||e.operation==='renamed')add('unsupported','Eliminación o renombrado no ejecutable por el motor actual.',e.path);for(const f of e.features)if(!d.targetFeatures.includes(f))add('feature','Feature no contemplada: '+f,e.path);}for(const f of Object.values(m.features).flat())if(!d.targetFeatures.includes(f))add('feature','Feature no contemplada: '+f);}
+ issues.push(...(report.soulIssues??[]));
  const relevant=exceptions.filter(e=>e.rootId===rootId&&e.chainId===chainId&&(e.scope==='chain'?JSON.stringify(e.snapshotIds)===JSON.stringify(snapshotIds):e.fingerprint===report.fingerprint));const remaining=issues.filter(i=>!relevant.some(e=>e.scope==='chain'||e.scope==='build'||e.scope==='file'&&i.path===e.path));const status=remaining.length?(mode==='controlled'?'blocked':'warning'):issues.length?'exception':'compatible';return {mode,fingerprint:report.fingerprint,issues,remaining,status,exceptions:relevant};
 }

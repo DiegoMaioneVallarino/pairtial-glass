@@ -1,91 +1,76 @@
 {
   "schemaVersion": 1,
   "projectId": "pairtial-glass",
-  "buildId": "B040",
-  "version": "0.40.40",
-  "summary": "Recover historical Git tracked files and Precursor metadata within an authorized scope without rewriting history.",
+  "buildId": "B041",
+  "version": "0.40.41",
+  "summary": "Introduce the optional Soul engine, stable inventories and domain mapping, with read-only inspection and explicit partial ZIP export.",
   "files": {
     "created": [
       {
-        "path": "agent/git-history-recovery.mjs",
-        "reason": "Plan and execute scoped historical blob recovery through the existing journal.",
+        "path": "docs/PRECURSOR_SOUL_V1.md",
+        "reason": "Document experimental Soul contracts, workflow and limitations",
         "features": []
       },
       {
-        "path": "src/features/development/history-recovery.ts",
-        "reason": "Calculate expected full admitted inventory and classify historical metadata.",
+        "path": "src/features/development/SoulPanel.tsx",
+        "reason": "Inspect and edit a local Soul draft and export a partial package without repository writes",
         "features": []
       },
       {
-        "path": "src/features/development/HistoryRecoveryPanel.tsx",
-        "reason": "Preview and select historical changes, capture snapshots and verify the resulting workspace.",
+        "path": "src/features/development/soul-engine.ts",
+        "reason": "Parse eight optional Soul documents, link stable inventories and calculate declared progress",
         "features": []
       },
       {
-        "path": "tests/git-history-recovery.mjs",
-        "reason": "Exercise native recovery over real repositories and nested scopes.",
+        "path": "src/features/development/soul-policy.ts",
+        "reason": "Evaluate prior Soul domains, ancestor protections and stable identity transitions",
         "features": []
       },
       {
-        "path": "tests/history-recovery.cjs",
-        "reason": "Check inventory reconciliation and TS syntax.",
+        "path": "src/features/development/soul-reference.ts",
+        "reason": "Read exact reference bytes, join ancestors and bind the semantic report to Soul context",
         "features": []
       },
       {
-        "path": "docs/PRECURSOR_SEMANTIC_RECOVERY_V1.md",
-        "reason": "Document behavior, limitations and native protocol.",
+        "path": "tests/soul-engine.cjs",
+        "reason": "Exercise Soul parsing, progress, identity and semantic discipline rules",
         "features": []
       }
     ],
     "modified": [
       {
-        "path": "agent/git-integration.mjs",
-        "reason": "Support bounded binary output for Git object reads.",
-        "features": []
-      },
-      {
-        "path": "agent/local-agent.mjs",
-        "reason": "Expose authenticated history preview and execute routes with native scope and write checks.",
-        "features": []
-      },
-      {
-        "path": "src/features/development/local-agent.ts",
-        "reason": "Connect typed history recovery requests to the authorized agent capability.",
-        "features": []
-      },
-      {
-        "path": "src/features/development/development.store.ts",
-        "reason": "Persist local historical recovery receipts.",
-        "features": []
-      },
-      {
-        "path": "src/features/development/GitIntegration.tsx",
-        "reason": "Add recovery to selected Git commit in ordinary projects.",
-        "features": []
-      },
-      {
-        "path": "src/features/development/SemanticGitHistory.tsx",
-        "reason": "Add recovery to recorded module commits.",
-        "features": []
-      },
-      {
-        "path": "src/pages/NestedProjectPage.tsx",
-        "reason": "Pass the module identity and repository context.",
-        "features": []
-      },
-      {
-        "path": "src/components/layout/Sidebar.tsx",
-        "reason": "Display v0.40.40.",
+        "path": "docs/DEVELOPMENT_PROGRESS.md",
+        "reason": "Record incremental implementation and validation status",
         "features": []
       },
       {
         "path": "package.json",
-        "reason": "Update glassBuild without changing dependency declarations.",
+        "reason": "Update glassBuild marker without changing npm dependencies",
         "features": []
       },
       {
-        "path": "docs/DEVELOPMENT_PROGRESS.md",
-        "reason": "Record implementation and validation.",
+        "path": "src/components/layout/Sidebar.tsx",
+        "reason": "Update displayed build identifier",
+        "features": []
+      },
+      {
+        "path": "src/features/development/SequentialBuildRunner.tsx",
+        "reason": "Attach Soul context to actual and preview domain reports",
+        "features": []
+      },
+      {
+        "path": "src/features/development/change-domain.ts",
+        "reason": "Include Soul issues in existing discipline and override evaluation",
+        "features": []
+      },
+      {
+        "path": "src/pages/NestedProjectPage.tsx",
+        "reason": "Expose independent Soul panel for modules",
+        "features": []
+      },
+      {
+        "path": "src/pages/ProjectDetailPage.tsx",
+        "reason": "Expose optional collapsed Soul panel for root projects",
         "features": []
       }
     ],
@@ -99,8 +84,8 @@
     "deprecated": []
   },
   "technicalChanges": [
-    "Native historical Git comparison and safe restore",
-    "Scoped recovery with journal and full reference verification",
-    "Historical metadata classified independently from verification evidence"
+    "Parse eight optional root Soul documents and calculate declared progress without trusting stored percentages.",
+    "Integrate prior Soul policy and ancestor protected paths with existing semantic modes and overrides.",
+    "Allow explicit draft export while leaving filesystem permissions unchanged."
   ]
 }
