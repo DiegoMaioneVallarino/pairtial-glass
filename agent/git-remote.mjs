@@ -36,7 +36,7 @@ export async function gitRemote(ctx,body,execute=false,runGit=run){
  if(op==='remote-push'&&(state.changes.length||state.hidden))reject(409,'Push exige árbol limpio.');
  if(op==='remote-push'&&remote&&remote!==state.head&&tracked!==remote)reject(409,'Ejecuta fetch antes de publicar.');
  if(op==='remote-push'&&remote&&remote!==state.head&&(await git(['merge-base',state.head,remote])).trim()!==remote)reject(409,'Push no fast-forward.');
- const fingerprint=createHash('sha256').update(JSON.stringify({root:root.id,op,url,ref,head:state.head,remote,tracked,changes:state.changes,hidden:state.hidden,raw})).digest('hex');
+ const fingerprint=createHash('sha256').update(JSON.stringify({root:root.id,scope:ctx.scopeId,op,url,ref,head:state.head,remote,tracked,changes:state.changes,hidden:state.hidden,raw})).digest('hex');
  const proposal={rootId:root.id,operation:op,head:state.head,branch:state.branch,targetBranch:state.branch,message:null,details,fingerprint,url,remoteHead:remote,trackingHead:tracked};
  if(!execute)return proposal;
  if(body.confirm!==true||body.fingerprint!==fingerprint)reject(409,'Propuesta remota desactualizada.');

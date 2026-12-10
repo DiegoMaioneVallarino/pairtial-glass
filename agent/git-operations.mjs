@@ -17,6 +17,7 @@ export async function gitOperation(ctx,body,execute=false){const {root,executabl
  const paths=body.paths??[];let args=[],details=[],branch=null,message=null;
  if(op==='build-commit'){
   message=body.message;branch=body.branch??state.branch;
+  if(ctx.scopeId&&(!state.head||branch!==state.branch||ctx.requiredBranch!==state.branch))reject(409,'El módulo requiere HEAD existente y rama compartida activa.');
   if(typeof message!=='string'||!message.trim()||message.length>1000||/[\x00-\x08\x0b-\x1f\x7f]/.test(message))reject(400,'Mensaje inválido.');
   if((!state.head&&branch!==state.branch)||(state.moreBranches&&branch!==state.branch)||typeof branch!=='string'||branch.length>100||!/^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(branch))reject(400,'Rama inválida.');
   await git(['check-ref-format','--branch',branch]);const target=state.branches.find(b=>b.name===branch);if(target&&target.hash!==state.head)reject(409,'La rama destino tiene otra base; integración manual requerida.');
@@ -43,7 +44,7 @@ export async function gitOperation(ctx,body,execute=false){const {root,executabl
  }
  const identity=['commit','build-commit'].includes(op)?await commitIdentity(executable,root,reject):null;
  const commitArgs=identity?['-c','user.name='+identity['user.name'],'-c','user.email='+identity['user.email']]:[];
- const fingerprint=digest(JSON.stringify({identity,root:root.id,op,paths,message,branch,resumePrepared:body.resumePrepared===true,allowEmpty:body.allowEmpty===true,index,head:state.head,current:state.branch,branches:state.branches,changes:state.changes,details}));
+ const fingerprint=digest(JSON.stringify({identity,root:root.id,scope:ctx.scopeId,op,paths,message,branch,resumePrepared:body.resumePrepared===true,allowEmpty:body.allowEmpty===true,index,head:state.head,current:state.branch,branches:state.branches,changes:state.changes,details}));
  const proposal={rootId:root.id,operation:op,head:state.head,branch:state.branch,targetBranch:branch,message,details,fingerprint};
  if(!execute)return proposal;if(body.fingerprint!==fingerprint||await indexHash(root,reject)!==index)reject(409,'La propuesta Git quedó desactualizada. Inspecciona nuevamente.');
  await absent(path.join(backup.root,root.id+'.lock'),reject);
