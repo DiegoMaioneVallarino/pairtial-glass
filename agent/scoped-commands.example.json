@@ -1,0 +1,29 @@
+[
+  {
+    "root": "C:\\Projects\\syntaxtral",
+    "id": "user-test",
+    "label": "Syntaxtral — Dev server",
+    "executable": "node",
+    "args": ["node_modules/vite/bin/vite.js", "--host", "127.0.0.1", "--port", "3430", "--strictPort"],
+    "mode": "server",
+    "timeoutMs": 30000
+  },
+  {
+    "root": "C:\\Projects\\syntaxtral\\modules\\godels-eye",
+    "id": "user-test",
+    "label": "Gödel's Eye — Dev server",
+    "executable": "node",
+    "args": ["node_modules/vite/bin/vite.js", "--host", "127.0.0.1", "--port", "3431", "--strictPort"],
+    "mode": "server",
+    "timeoutMs": 30000
+  },
+  {
+    "root": "C:\\Projects\\syntaxtral\\modules\\godels-eye",
+    "id": "test",
+    "label": "Gödel's Eye — Tests",
+    "executable": "node",
+    "args": ["C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npm-cli.js", "test"],
+    "mode": "task",
+    "timeoutMs": 120000
+  }
+]

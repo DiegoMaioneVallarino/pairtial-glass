@@ -2,19 +2,19 @@ import {desktopBridge,nativeResponse} from '../desktop/bridge';
 import type {DirectoryHandle} from './workspace-binding';
 import {safePath} from './archive';
 export interface AgentRoot {id:string;name:string;managed?:boolean}
-interface Connection {port:number;token:string;native?:boolean;roots:AgentRoot[];mode:'read-only'|'safe-apply';commands?:boolean;git?:boolean;gitWrite?:boolean;managed?:boolean;scaffold?:boolean}
+interface Connection {port:number;token:string;native?:boolean;roots:AgentRoot[];mode:'read-only'|'safe-apply';commands?:boolean;scopedRuntime?:boolean;git?:boolean;gitWrite?:boolean;managed?:boolean;scaffold?:boolean}
 let connection:Connection|undefined;
 const prefix='agent:';
 export const isAgentHandle=(id?:string)=>!!id?.startsWith(prefix);
 export const agentHandleId=(id:string)=>prefix+id;
-export function agentConnection(){return connection?{port:connection.port,native:!!connection.native,mode:connection.mode,commands:!!connection.commands,git:!!connection.git,gitWrite:!!connection.gitWrite,managed:!!connection.managed,scaffold:!!connection.scaffold,roots:connection.roots.map(r=>({...r}))}:undefined;}
+export function agentConnection(){return connection?{port:connection.port,native:!!connection.native,mode:connection.mode,commands:!!connection.commands,scopedRuntime:!!connection.scopedRuntime,git:!!connection.git,gitWrite:!!connection.gitWrite,managed:!!connection.managed,scaffold:!!connection.scaffold,roots:connection.roots.map(r=>({...r}))}:undefined;}
 export function disconnectAgent(){connection=undefined;}
 async function agentFetch(c:Pick<Connection,'port'|'token'|'native'>,route:string,init:RequestInit={}){
  if(c.native)return nativeResponse(route,init);
  const headers=new Headers(init.headers);headers.set('Authorization',`Bearer ${c.token}`);return fetch(`http://127.0.0.1:${c.port}${route}`,{...init,headers,cache:'no-store',credentials:'omit',redirect:'error'});
 }
 async function request(c:Pick<Connection,'port'|'token'|'native'>,route:string,query?:Record<string,string>){const full=route+(query?'?'+new URLSearchParams(query).toString():'');const res=await agentFetch(c,full,{signal:AbortSignal.timeout(30000)});if(!res.ok){let message=`Agente: HTTP ${res.status}`;try{const body=await res.json();if(typeof body.error==='string')message=body.error;}catch{/* no body */}throw new Error(message);}return res;}
-async function establish(port:number,token:string,native=false){const next:Connection={port,token,native,roots:[],mode:'read-only',commands:false,git:false,gitWrite:false,managed:false,scaffold:false};const data=await (await request(next,'/v1/roots')).json();if(data.protocol!==1||!['read-only','safe-apply'].includes(data.mode)||!Array.isArray(data.roots)||data.roots.some((r:AgentRoot)=>typeof r.name!=='string'||!/^[a-f0-9]{64}$/.test(r.id)))throw new Error('Protocolo del agente incompatible.');next.roots=data.roots;next.mode=data.mode;next.commands=data.commands===true;next.git=data.git===true;next.gitWrite=data.gitWrite===true;next.managed=data.managed===true;next.scaffold=data.scaffold===true;if(native&&connection?.native){Object.assign(connection,next);}else connection=next;return agentConnection()!;}
+async function establish(port:number,token:string,native=false){const next:Connection={port,token,native,roots:[],mode:'read-only',commands:false,git:false,gitWrite:false,managed:false,scaffold:false};const data=await (await request(next,'/v1/roots')).json();if(data.protocol!==1||!['read-only','safe-apply'].includes(data.mode)||!Array.isArray(data.roots)||data.roots.some((r:AgentRoot)=>typeof r.name!=='string'||!/^[a-f0-9]{64}$/.test(r.id)))throw new Error('Protocolo del agente incompatible.');next.roots=data.roots;next.mode=data.mode;next.commands=data.commands===true;next.scopedRuntime=data.scopedRuntime===true;next.git=data.git===true;next.gitWrite=data.gitWrite===true;next.managed=data.managed===true;next.scaffold=data.scaffold===true;if(native&&connection?.native){Object.assign(connection,next);}else connection=next;return agentConnection()!;}
 export async function connectAgent(port:number,token:string){if(desktopBridge())throw Error('Usa el motor integrado de Glass.');if(!Number.isInteger(port)||port<1024||port>65535||!/^[a-f0-9]{64}$/.test(token))throw new Error('Puerto o token inválido.');return establish(port,token);}
 export async function connectDesktopAgent(){const bridge=desktopBridge();if(!bridge)throw Error('Motor integrado no disponible.');const status=await bridge.status();if(!status.ready)throw Error(status.warnings.join(' ')||'Motor no disponible.');return establish(status.port,'',true);}
 function current(c:Connection){if(c!==connection)throw new Error('La conexión cambió. Reconecta el agente.');return c;}
@@ -151,4 +151,27 @@ export async function openScopedBuildWorkspace(repositoryHandleId:string,relativ
  listRecovery:async():Promise<RecoveryList>=>(await request(current(c!),'/v1/recovery',{root:id})).json(),
  inspectRecovery:async(transactionId:string):Promise<RecoveryPreview>=>(await request(current(c!),'/v1/recovery',{root:id,id:transactionId})).json(),
  recover:async(preview:RecoveryPreview)=>{if(!preview.action)throw Error('Sin recuperación autorizada.');return post('/v1/recovery',{id:preview.id,fingerprint:preview.fingerprint,action:preview.action});}};
+}
+
+/** Exact native topology; no scoped IDs become generic root handles. */
+export async function openScopedRuntime(repositoryHandle:string,relativePath:string,expectedPaths:string[]){
+ const c=connection,root=c?.roots.find(r=>agentHandleId(r.id)===repositoryHandle);
+ if(!c?.scopedRuntime||!root)throw Error('El agente debe autorizar --scope-runtime yes y los comandos del módulo.');
+ const data=await (await request(c,'/v1/scopes',{root:root.id})).json();current(c);
+ if(!Array.isArray(data.scopes)||!expectedPaths.length||new Set(expectedPaths).size!==expectedPaths.length||data.scopes.length!==expectedPaths.length||new Set(data.scopes.map((s:{relativePath:string})=>s.relativePath)).size!==expectedPaths.length||data.scopes.some((s:{relativePath:string;repositoryRootId:string;gitMode:string;id:string})=>!s||!expectedPaths.includes(s.relativePath)||s.repositoryRootId!==root.id||s.gitMode!=='shared'||!(/^[a-f0-9]{64}$/).test(s.id)||c.roots.some(r=>r.id===s.id)))throw Error('El catálogo nativo y Glass no coinciden.');
+ const id:string=relativePath===''?root.id:data.scopes.find((s:{relativePath:string})=>s.relativePath===relativePath)?.id;
+ if(!id)throw Error('Ámbito de ejecución no autorizado.');
+ const list=async():Promise<{commands:AuthorizedCommand[];jobs:CommandJob[]}>=>{const result=await (await request(current(c),'/v1/commands',{root:id})).json();current(c);if(!Array.isArray(result.commands)||!Array.isArray(result.jobs)||result.commands.some((x:AuthorizedCommand)=>x.rootId!==id||x.nativeConsole)||result.jobs.some((x:CommandJob)=>x.rootId!==id))throw Error('Respuesta de ejecución incompatible.');return result;};
+ async function post(route:string,body:Record<string,unknown>):Promise<CommandJob>{const res=await agentFetch(current(c!),'/v1/command/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,root:id}),signal:AbortSignal.timeout(15000)});const result=await res.json();current(c!);if(!res.ok)throw Error(result.error??`HTTP ${res.status}`);if(result.rootId!==id||typeof result.id!=='string')throw Error('Resultado incierto: actualiza ejecuciones antes de reintentar.');return result;}
+ return {id,list,inspect:async(jobId:string):Promise<CommandJob>=>{const result=await (await request(current(c),'/v1/commands',{root:id,id:jobId})).json();current(c);if(result.rootId!==id||result.id!==jobId)throw Error('Identidad de ejecución incompatible.');return result;},start:(command:AuthorizedCommand)=>{if(command.rootId!==id||command.nativeConsole)throw Error('Comando de otro ámbito.');return post('start',{commandId:command.id,revision:command.revision,confirm:true,parallel:command.mode==='server'});},cancel:(job:CommandJob)=>{if(job.rootId!==id)throw Error('Ejecución de otro ámbito.');return post('cancel',{id:job.id});}};
+}
+
+/** Run the explicit, exclusive module test command; never retry ambiguous jobs. */
+export async function runScopedTest(session:Awaited<ReturnType<typeof openScopedRuntime>>,revision:string):Promise<'passed'|'failed'|'incomplete'>{
+ const {commands}=await session.list();const command=commands.find(c=>c.id==='test'&&c.mode!=='server'&&c.revision===revision);
+ if(!command)throw Error('El comando de tests autorizado cambió. Revisa la vinculación.');
+ let job=await session.start(command);const deadline=Date.now()+command.timeoutMs+20000;
+ while(job.state==='running'){if(Date.now()>deadline)throw Error('Estado del proceso incierto. Inspecciona Ejecución independiente antes de reintentar.');await new Promise(resolve=>setTimeout(resolve,300));job=await session.inspect(job.id);}
+ if(job.terminationWarning)return 'incomplete';if(job.state==='failed')return 'failed';if(job.state!=='passed'||job.exitCode!==0)return 'incomplete';
+ if(command.reporter==='node-test'&&(!job.testReport?.complete||job.testReport.invalid||!job.testReport.summary?.success))return 'incomplete';return 'passed';
 }
