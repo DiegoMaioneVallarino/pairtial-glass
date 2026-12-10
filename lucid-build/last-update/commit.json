@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "projectId": "pairtial-glass",
+  "version": "0.40.36",
+  "previousVersion": "0.40.35",
+  "buildType": "partial",
+  "commit": {
+    "message": "feat(v0.40.36): unify build metadata editing, import Precursor commit descriptors and preserve per-ZIP messages through archived chains"
+  }
+}

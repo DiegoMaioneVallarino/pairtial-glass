@@ -44,3 +44,11 @@ export function resolveArchivedCommitMessages(rows:readonly MessageRow[],mode:Co
  for(const row of rows){if(Object.prototype.hasOwnProperty.call(edits,row.snapshotId))result[row.snapshotId]=validateCommitMessage(edits[row.snapshotId],row.version);}
  return result;
 }
+
+/** Archived per-ZIP messages are the default, but explicit modes and edits can override them. */
+export type ComposerMessageMode=CommitMessageMode|'metadata';
+export function resolveComposerMessages(rows:readonly MessageRow[],mode:ComposerMessageMode,text:string,edits:Readonly<Record<string,string>>,defaults:Readonly<Record<string,string>>,startIndex=0){
+ if(mode!=='metadata')return resolveArchivedCommitMessages(rows,mode,text,edits,startIndex);
+ const base:Record<string,string>=Object.create(null);for(const row of rows){if(Object.prototype.hasOwnProperty.call(defaults,row.snapshotId))base[row.snapshotId]=defaults[row.snapshotId];}
+ return resolveCommitMessages(rows,'version','',{...base,...edits});
+}

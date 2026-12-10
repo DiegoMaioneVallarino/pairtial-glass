@@ -22,7 +22,7 @@ export function encodeDraft(d:ChainDraft,revision:string):StoredDraft{
 export function decodeDraft(d:StoredDraft):ChainDraft{
  if(d.schema!==1||!d.revision||!d.projectId||!d.chainId||!Array.isArray(d.rows)||d.rows.length>CHAIN_LIMIT||!(d.rootId===null||typeof d.rootId==='string')||typeof d.policy?.testEach!=='boolean'||!['ask','skip'].includes(d.policy?.onError))throw Error('Borrador no compatible.');
  const rows=d.rows.map(({blob,name,lastModified,...r})=>{
-  if(!(blob instanceof Blob)||typeof name!=='string'||!/\.zip$/i.test(name)||!Number.isFinite(lastModified)||!r.id||typeof r.version!=='string'||typeof r.full!=='boolean'||!Number.isInteger(r.strip)||r.strip<0||r.strip>16||!['queued','archived','error','skipped'].includes(r.state))throw Error('ZIP o metadatos del borrador inválidos.');
+  if(!(blob instanceof Blob)||typeof name!=='string'||!/\.zip$/i.test(name)||!Number.isFinite(lastModified)||!r.id||(r.commitMessage!==undefined&&(typeof r.commitMessage!=='string'||r.commitMessage.length>1000))||typeof r.version!=='string'||typeof r.full!=='boolean'||!Number.isInteger(r.strip)||r.strip<0||r.strip>16||!['queued','archived','error','skipped'].includes(r.state))throw Error('ZIP o metadatos del borrador inválidos.');
   return {...r,file:new File([blob],name,{type:blob.type,lastModified})};
  });
  if(new Set(rows.map(r=>r.id)).size!==rows.length)throw Error('Identidades de ZIP repetidas.');
@@ -36,7 +36,7 @@ export function reconcileDraft(d:ChainDraft,snapshots:readonly SnapshotManifest[
   if(found.length>1)throw Error('Más de un snapshot ocupa la misma posición. Revisa el historial.');
   const m=found[0];
   if(!m){if(r.state==='archived')throw Error('Falta un snapshot archivado del borrador. Revisa el historial.');return r;}
-  if(m.version!==r.version.trim()||m.chain?.archive!==r.file.name||m.chain?.full!==r.full||r.strip!==0&&m.chain?.strip!==r.strip||m.chain?.policy.testEach!==d.policy.testEach||m.chain?.policy.onError!==d.policy.onError||r.state==='skipped'||r.snapshotId&&r.snapshotId!==m.id)throw Error('El snapshot no coincide con el borrador. Revisa el historial.');
+  if(m.version!==r.version.trim()||m.chain?.archive!==r.file.name||(m.chain?.commitMessage??'')!==(r.commitMessage?.trim()??'')||m.chain?.full!==r.full||r.strip!==0&&m.chain?.strip!==r.strip||m.chain?.policy.testEach!==d.policy.testEach||m.chain?.policy.onError!==d.policy.onError||r.state==='skipped'||r.snapshotId&&r.snapshotId!==m.id)throw Error('El snapshot no coincide con el borrador. Revisa el historial.');
   return {...r,state:'archived' as const,snapshotId:m.id,error:undefined};
  });
  if(matches.some(m=>!m.chain||m.chain.position<1||m.chain.position>rows.length))throw Error('El historial de la cadena no coincide con el borrador.');
