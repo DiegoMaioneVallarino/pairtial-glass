@@ -29,8 +29,8 @@ export async function archiveChainEntry(projectId:string,chainId:string,position
 }
 
 /** Process in order, never advance on an unresolved error unless explicitly authorized. */
-export async function processChain(rows:readonly ChainEntry[],policy:ChainPolicy,archive:(row:ChainEntry,position:number)=>Promise<string>,publish:(rows:ChainEntry[])=>void,shouldStop:()=>boolean=()=>false){
- const queue=rows.map(r=>({...r}));for(let i=0;i<queue.length;i++){if(shouldStop())break;const row=queue[i];if(row.state==='archived'||row.state==='skipped')continue;try{const snapshotId=await archive(row,i+1);queue[i]={...row,state:'archived',snapshotId,error:undefined};}catch(e){queue[i]={...row,state:policy.onError==='skip'?'skipped':'error',error:e instanceof Error?e.message:String(e)};}publish([...queue]);if(queue[i].state==='error')break;}return queue;
+export async function processChain(rows:readonly ChainEntry[],policy:ChainPolicy,archive:(row:ChainEntry,position:number)=>Promise<string>,publish:(rows:ChainEntry[])=>void|Promise<void>,shouldStop:()=>boolean=()=>false){
+ const queue=rows.map(r=>({...r}));for(let i=0;i<queue.length;i++){if(shouldStop())break;const row=queue[i];if(row.state==='archived'||row.state==='skipped')continue;try{const snapshotId=await archive(row,i+1);queue[i]={...row,state:'archived',snapshotId,error:undefined};}catch(e){queue[i]={...row,state:policy.onError==='skip'?'skipped':'error',error:e instanceof Error?e.message:String(e)};}await publish([...queue]);if(queue[i].state==='error')break;}return queue;
 }
 
 /** Only remove a common directory matching the linked project root, never src/ or engine/ by guess. */
