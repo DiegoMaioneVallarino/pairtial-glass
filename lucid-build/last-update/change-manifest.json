@@ -1,51 +1,46 @@
 {
   "schemaVersion": 1,
   "projectId": "pairtial-glass",
-  "buildId": "B041",
-  "version": "0.40.41",
-  "summary": "Introduce the optional Soul engine, stable inventories and domain mapping, with read-only inspection and explicit partial ZIP export.",
+  "buildId": "B042",
+  "version": "0.40.42",
+  "summary": "Prepare cumulative Precursor packages and export development missions",
   "files": {
     "created": [
       {
-        "path": "docs/PRECURSOR_SOUL_V1.md",
-        "reason": "Document experimental Soul contracts, workflow and limitations",
+        "path": "src/features/development/precursor-package.ts",
+        "reason": "Project cumulative inventories and construct mission contracts",
         "features": []
       },
       {
-        "path": "src/features/development/SoulPanel.tsx",
-        "reason": "Inspect and edit a local Soul draft and export a partial package without repository writes",
+        "path": "src/features/development/precursor-package-reference.ts",
+        "reason": "Materialize and recheck derived ZIP against the registered inventory",
         "features": []
       },
       {
-        "path": "src/features/development/soul-engine.ts",
-        "reason": "Parse eight optional Soul documents, link stable inventories and calculate declared progress",
+        "path": "src/features/development/PrecursorMissionPanel.tsx",
+        "reason": "Expose explicit mission export and package preparation",
         "features": []
       },
       {
-        "path": "src/features/development/soul-policy.ts",
-        "reason": "Evaluate prior Soul domains, ancestor protections and stable identity transitions",
+        "path": "tests/precursor-package.cjs",
+        "reason": "Exercise delta conflict detection and real ZIP materialization",
         "features": []
       },
       {
-        "path": "src/features/development/soul-reference.ts",
-        "reason": "Read exact reference bytes, join ancestors and bind the semantic report to Soul context",
-        "features": []
-      },
-      {
-        "path": "tests/soul-engine.cjs",
-        "reason": "Exercise Soul parsing, progress, identity and semantic discipline rules",
+        "path": "docs/PRECURSOR_BUILD_PACKAGE_V1.md",
+        "reason": "Document the optional v1 package and mission contract",
         "features": []
       }
     ],
     "modified": [
       {
-        "path": "docs/DEVELOPMENT_PROGRESS.md",
-        "reason": "Record incremental implementation and validation status",
+        "path": "src/features/development/SoulPanel.tsx",
+        "reason": "Connect the mission panel to the existing Soul panel",
         "features": []
       },
       {
-        "path": "package.json",
-        "reason": "Update glassBuild marker without changing npm dependencies",
+        "path": "src/features/development/soul-reference.ts",
+        "reason": "Re-evaluate delta projections during semantic inspection and read verified reference bytes",
         "features": []
       },
       {
@@ -54,23 +49,13 @@
         "features": []
       },
       {
-        "path": "src/features/development/SequentialBuildRunner.tsx",
-        "reason": "Attach Soul context to actual and preview domain reports",
+        "path": "package.json",
+        "reason": "Update glassBuild identifier without changing npm dependencies",
         "features": []
       },
       {
-        "path": "src/features/development/change-domain.ts",
-        "reason": "Include Soul issues in existing discipline and override evaluation",
-        "features": []
-      },
-      {
-        "path": "src/pages/NestedProjectPage.tsx",
-        "reason": "Expose independent Soul panel for modules",
-        "features": []
-      },
-      {
-        "path": "src/pages/ProjectDetailPage.tsx",
-        "reason": "Expose optional collapsed Soul panel for root projects",
+        "path": "docs/DEVELOPMENT_PROGRESS.md",
+        "reason": "Record implementation and limitations",
         "features": []
       }
     ],
@@ -84,8 +69,10 @@
     "deprecated": []
   },
   "technicalChanges": [
-    "Parse eight optional root Soul documents and calculate declared progress without trusting stored percentages.",
-    "Integrate prior Soul policy and ancestor protected paths with existing semantic modes and overrides.",
-    "Allow explicit draft export while leaving filesystem permissions unchanged."
+    "Project cumulative inventories and construct mission contracts",
+    "Materialize and recheck derived ZIP against the registered inventory",
+    "Expose explicit mission export and package preparation",
+    "Connect the mission panel to the existing Soul panel",
+    "Re-evaluate delta projections during semantic inspection and read verified reference bytes"
   ]
 }

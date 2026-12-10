@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "projectId": "pairtial-glass",
-  "version": "0.40.41",
-  "previousVersion": "0.40.40",
+  "version": "0.40.42",
+  "previousVersion": "0.40.41",
   "buildType": "partial",
-  "roadmapBuildId": "B041",
+  "roadmapBuildId": "B042",
   "commit": {
-    "message": "feat(v0.40.41): establish optional Soul engine, stable feature and roadmap inventories, scoped domain mapping and controlled Soul edit packages"
+    "message": "feat(v0.40.42): add Precursor delta package preparation, roadmap-driven development missions and scoped human domain approval"
   }
 }

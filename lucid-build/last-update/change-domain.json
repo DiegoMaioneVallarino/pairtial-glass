@@ -1,43 +1,38 @@
 {
   "schemaVersion": 1,
   "projectId": "pairtial-glass",
-  "buildId": "B041",
-  "targetVersion": "0.40.41",
-  "objective": "Implement Precursor Foundation and Soul Engine without changing native authorization or requiring adoption.",
-  "primaryDomain": "precursor-soul",
+  "buildId": "B042",
+  "targetVersion": "0.40.42",
+  "objective": "Implement Precursor package preparation and development missions",
+  "primaryDomain": "precursor-package",
   "secondaryDomains": [
-    "development-workspace",
-    "testing",
-    "documentation"
+    "documentation",
+    "testing"
   ],
   "targetFeatures": [],
   "allowedPaths": [
-    "docs/DEVELOPMENT_PROGRESS.md",
-    "docs/PRECURSOR_SOUL_V1.md",
-    "package.json",
-    "src/components/layout/Sidebar.tsx",
-    "src/features/development/SequentialBuildRunner.tsx",
+    "src/features/development/precursor-package.ts",
+    "src/features/development/precursor-package-reference.ts",
+    "src/features/development/PrecursorMissionPanel.tsx",
     "src/features/development/SoulPanel.tsx",
-    "src/features/development/change-domain.ts",
-    "src/features/development/soul-engine.ts",
-    "src/features/development/soul-policy.ts",
     "src/features/development/soul-reference.ts",
-    "src/pages/NestedProjectPage.tsx",
-    "src/pages/ProjectDetailPage.tsx",
-    "tests/soul-engine.cjs"
+    "src/components/layout/Sidebar.tsx",
+    "package.json",
+    "tests/precursor-package.cjs",
+    "docs/PRECURSOR_BUILD_PACKAGE_V1.md",
+    "docs/DEVELOPMENT_PROGRESS.md"
   ],
   "protectedPaths": [
     "agent/**",
     "desktop/**",
-    "scripts/**",
-    "src/styles/**"
+    "scripts/**"
   ],
   "permissions": {
     "createFiles": true,
     "modifyFiles": true,
     "deleteFiles": false,
     "renameFiles": false,
-    "modifyArchitecture": true,
+    "modifyArchitecture": false,
     "modifyBranding": false,
     "modifyDependencies": true,
     "modifyNavigation": false
