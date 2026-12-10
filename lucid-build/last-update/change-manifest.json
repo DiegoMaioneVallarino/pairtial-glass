@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "projectId": "pairtial-glass",
+  "buildId": "B037",
+  "version": "0.40.37",
+  "summary": "Inspect declared and observed build changes before sequential application, without imposing domain gates.",
+  "files": {
+    "created": [
+      {
+        "path": "src/features/development/change-manifest.ts",
+        "reason": "Parse optional manifest v1 and compare its declarations to hash inventories without granting permissions.",
+        "features": []
+      },
+      {
+        "path": "src/features/development/ChangeInspector.tsx",
+        "reason": "Render file differences, manifest warnings, feature declarations and filters.",
+        "features": []
+      },
+      {
+        "path": "docs/PRECURSOR_CHANGE_MANIFEST_V1.md",
+        "reason": "Document the schema and non-destructive comparison behavior.",
+        "features": []
+      },
+      {
+        "path": "tests/change-manifest.cjs",
+        "reason": "Add real ZIP and hash comparison regression tests.",
+        "features": []
+      }
+    ],
+    "modified": [
+      {
+        "path": "src/features/development/chain-runner.ts",
+        "reason": "Extend adapter prepare contract with an optional inspection callback.",
+        "features": []
+      },
+      {
+        "path": "src/features/development/DevelopmentPanel.tsx",
+        "reason": "Report each root build comparison before applying.",
+        "features": []
+      },
+      {
+        "path": "src/features/development/ScopedBuildPanel.tsx",
+        "reason": "Report each module build comparison before applying.",
+        "features": []
+      },
+      {
+        "path": "src/features/development/SequentialBuildRunner.tsx",
+        "reason": "Expose a projected preview and live pre-apply report and identify active pipeline stages.",
+        "features": []
+      },
+      {
+        "path": "src/features/development/build-chain.css",
+        "reason": "Style the inspector and reduced-motion-aware active stage highlighting.",
+        "features": []
+      },
+      {
+        "path": "src/components/layout/Sidebar.tsx",
+        "reason": "Update displayed Glass build version.",
+        "features": []
+      },
+      {
+        "path": "package.json",
+        "reason": "Update glassBuild while preserving npm SemVer and dependencies.",
+        "features": []
+      },
+      {
+        "path": "docs/DEVELOPMENT_PROGRESS.md",
+        "reason": "Record the implementation, tests and remaining integration limits.",
+        "features": []
+      }
+    ],
+    "deleted": [],
+    "renamed": []
+  },
+  "features": {
+    "added": [],
+    "implemented": [],
+    "modified": [],
+    "deprecated": []
+  },
+  "technicalChanges": [
+    "Parse optional root change manifests",
+    "Compute sequential SHA-256 inventory differences",
+    "Render a filterable inspector and active stage motion",
+    "Preserve existing non-destructive application rules"
+  ]
+}

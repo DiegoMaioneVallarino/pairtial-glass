@@ -2,7 +2,7 @@
   "name": "pairtial-glass",
   "private": true,
   "version": "0.40.34",
-  "glassBuild": "0.40.36",
+  "glassBuild": "0.40.37",
   "type": "module",
   "scripts": {
     "dev": "vite",

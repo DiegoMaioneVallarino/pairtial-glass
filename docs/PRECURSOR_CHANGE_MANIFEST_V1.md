@@ -1,0 +1,15 @@
+# Precursor v1 — Change Manifest (v0.40.37)
+
+This optional descriptive file is `lucid-build/last-update/change-manifest.json`, relative to the selected project/module after ZIP wrapper mapping. It is never a permission grant. The future `change-domain.json` is the approved intervention contract, not this declaration. Glass alone computes observations and runs verification; no `verification.json` is required or generated in project repositories.
+
+## Contract
+
+UTF-8 JSON, optional BOM, maximum 512 KiB, schemaVersion 1. Required fields: `projectId`, `buildId`, `version`, `summary`, `files`, `features`, `technicalChanges`. `files` contains arrays `created`, `modified`, `deleted` of `{path, reason, features}` and `renamed` of `{from, to, reason, features}`. Paths are portable relative paths, case collisions and duplicate paths are rejected. `features` has arrays `added`, `implemented`, `modified`, `deprecated`; `technicalChanges` is an array of strings. Empty arrays are valid when nothing is declared. IDs and features are descriptive only until Soul integration. See this build's own manifest as a real example.
+
+## Comparison and scope
+
+Glass compares the selected archived inventory with the current project reference by SHA-256 and reports added, modified, unchanged and omitted files. An omitted file in a full ZIP remains on disk, as in prior builds. Declared deletes and renames are surfaced as unsupported; they do not cause a delete or rename. Partial ZIP omissions are not changes. A declared write that is absent or unchanged is not observed. A declared create with a modified existing file (or vice versa) is an operation mismatch. Known six root `last-update` metadata files are counted in the total inventory and separately labeled as metadata, not treated as undeclared source changes (avoids self-description recursion). Soul files and other files are compared normally. No child manifest is substituted for the root manifest.
+
+## UI and execution
+
+The archived chain runner offers a read-only preview of its next selected delivery against the saved reference. This is a projection, not a live disk scan. At each actual execution the existing adapter verifies the workspace and reads verified snapshot bytes; the report is recomputed for that build before writing, against the current reference, including in scoped modules. Reports distinguish missing, invalid and valid declarations; malformed or absent metadata is not a new semantic block. The inspector provides changes/all/conflicts filters, expandable declared features and technical changes, and paginated file display. Reports are currently transient UI state, not durable evidence; the existing application/commit journals are unchanged. The active execution row pulses while applying/testing/committing/publishing, with reduced-motion support. No changes to write authorization, Git pacing, test policy or the existing individual ZIP importer. No automatic deletion, rename, domain authorization, semantic feature verification or override controls in this increment. Next: v0.40.38 discipline modes, domain policies, override and recovery.
