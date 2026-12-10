@@ -1,38 +1,36 @@
 {
   "schemaVersion": 1,
   "projectId": "pairtial-glass",
-  "buildId": "B038",
-  "targetVersion": "0.40.38",
-  "objective": "Introduce the approved domain integrity and override slice; proposed contract requires separate approval in Glass.",
-  "primaryDomain": "domain-integrity",
+  "buildId": "B039",
+  "targetVersion": "0.40.39",
+  "objective": "Implement the Git Workspace and semantic history slice; proposed contract must be approved independently in Glass.",
+  "primaryDomain": "git-workspace",
   "secondaryDomains": [
-    "build-pipeline",
-    "process-recovery",
+    "semantic-history",
+    "ci-observation",
     "development-interface",
     "testing",
     "documentation"
   ],
   "targetFeatures": [],
   "allowedPaths": [
-    "src/features/development/change-domain.ts",
-    "src/features/development/chain-runner.ts",
-    "src/features/development/DevelopmentPanel.tsx",
-    "src/features/development/ScopedBuildPanel.tsx",
-    "src/features/development/SequentialBuildRunner.tsx",
-    "src/features/development/development.store.ts",
-    "src/features/development/ChangeInspector.tsx",
+    "src/features/development/semantic-git.ts",
+    "src/features/development/SemanticGitHistory.tsx",
+    "tests/semantic-git.cjs",
+    "docs/PRECURSOR_SEMANTIC_GIT_V1.md",
+    "src/features/development/GitIntegration.tsx",
+    "src/pages/NestedProjectPage.tsx",
+    "src/pages/ProjectDetailPage.tsx",
     "src/components/layout/Sidebar.tsx",
     "package.json",
-    "docs/DEVELOPMENT_PROGRESS.md",
-    "docs/PRECURSOR_CHANGE_DOMAIN_V1.md",
-    "tests/change-domain.cjs"
+    "docs/DEVELOPMENT_PROGRESS.md"
   ],
   "protectedPaths": [
     "agent/**",
     "desktop/**",
     "scripts/**",
-    "src/features/projects/**",
-    "src/features/dashboard/**"
+    "src/features/dashboard/**",
+    "src/features/projects/**"
   ],
   "permissions": {
     "createFiles": true,

@@ -1,0 +1,14 @@
+# Semantic Git Workspace — v0.40.39
+
+## Source boundaries
+- Local Git observation: current HEAD, branch, local tracking refs, last 100 reachable commits. A tracking ref is not a live remote query. Different hashes do not prove divergence.
+- Existing remote operations: explicit preview, fetch and confirmed push, without force. Existing chain runner supports per-build or explicit end-of-chain publication and retries. No new write permission is granted. The parent of modules can inspect Git but cannot mutate it from the new read-only view. Modules cannot switch branches.
+- Local semantic association: exact chain receipt hash, not version or commit message. Display only applied, non-abandoned deliveries. The module list is limited to its recorded deliveries, not all external Git commits touching the module. A receipt outside the observed history is explicitly marked as such. No new historical data is fabricated.
+- Metadata: read the exact archived source snapshot, validate project/snapshot/chain/version, and use the existing hash-verifying reader. Version-mismatched manifest/domain metadata is not displayed as valid. Domain names and feature IDs are declarations; these do not prove implementation or approval. The local domain audit is matched on root, chain and snapshot; all retained evaluations are displayed, including prior blocked attempts. An audit record does not certify the final commit.
+- Publication: an exact HEAD receipt differs from a receipt of a chain's final HEAD. Both are historical, not proof of current remote reachability. Local tests, local commits, publication and CI remain separate.
+
+## GitHub Actions
+An explicit click queries public workflow runs for the selected exact SHA, up to 50 results. No token, no credentials, no redirect, no automatic polling. Origin must be a supported HTTPS GitHub repository URL. A missing, private, rate-limited, failed or empty response is not proof of successful validation. No combined check status is inferred; external check suites are outside this query. A direct checks-page link remains available for manual inspection, including authenticated browser access. API responses were simulated for automated tests; real GitHub and Electron network policies were not verified. No verification.json is created.
+
+## Integration and limitations
+Existing Git Workspace layout and controls retained; new inspector appears in the existing Git history and module Git views. Parent Git is read-only when nested protection is active. The standard single importer is unchanged. Historical metadata requires a retained archived chain snapshot and a valid local receipt. External commits do not receive inferred feature IDs. No branch changes or new Git mutations for grouped scopes. Full TypeScript/Vite build and Windows/Electron gate still pending due to missing dependencies and desktop/scripts directories in supplied source. Next milestone: Git History & Semantic Version Recovery.

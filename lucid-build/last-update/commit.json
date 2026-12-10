@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "projectId": "pairtial-glass",
-  "version": "0.40.38",
-  "previousVersion": "0.40.37",
+  "version": "0.40.39",
+  "previousVersion": "0.40.38",
   "buildType": "partial",
-  "roadmapBuildId": "B038",
+  "roadmapBuildId": "B039",
   "commit": {
-    "message": "feat(v0.40.38): implement domain integrity, flexible development discipline, scoped semantic overrides and safe chain cancellation"
+    "message": "feat(v0.40.39): integrate semantic Git history, scoped build receipts, remote tracking and independent GitHub Actions inspection"
   }
 }

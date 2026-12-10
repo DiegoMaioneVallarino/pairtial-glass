@@ -1,71 +1,61 @@
 {
   "schemaVersion": 1,
   "projectId": "pairtial-glass",
-  "buildId": "B038",
-  "version": "0.40.38",
-  "summary": "Introduce flexible domain controls and safe chain cancellation.",
+  "buildId": "B039",
+  "version": "0.40.39",
+  "summary": "Associate archived builds and declared domains/features with exact Git receipts, expose read-only grouped root history and distinguish CI from publication.",
   "files": {
     "created": [
       {
-        "path": "src/features/development/change-domain.ts",
-        "reason": "Parse and evaluate domain contracts, approvals and exceptions against observed changes.",
+        "path": "src/features/development/semantic-git.ts",
+        "reason": "Join exact commit receipts, archived metadata, domain audit and public Actions responses.",
         "features": []
       },
       {
-        "path": "docs/PRECURSOR_CHANGE_DOMAIN_V1.md",
-        "reason": "Document the domain contract and override policy.",
+        "path": "src/features/development/SemanticGitHistory.tsx",
+        "reason": "Render semantic history, remote tracking and separate CI states.",
         "features": []
       },
       {
-        "path": "tests/change-domain.cjs",
-        "reason": "Exercise domain parser, mode decisions, override scoping and pre-write gate.",
+        "path": "tests/semantic-git.cjs",
+        "reason": "Test receipt identity, scope isolation, metadata and CI behavior.",
+        "features": []
+      },
+      {
+        "path": "docs/PRECURSOR_SEMANTIC_GIT_V1.md",
+        "reason": "Document semantic Git source boundaries and limitations.",
         "features": []
       }
     ],
     "modified": [
       {
-        "path": "src/features/development/chain-runner.ts",
-        "reason": "Gate each write, persist domain decision, pause and cancel at safe boundaries.",
+        "path": "src/features/development/GitIntegration.tsx",
+        "reason": "Extend existing Git history and support read-only grouped roots.",
         "features": []
       },
       {
-        "path": "src/features/development/DevelopmentPanel.tsx",
-        "reason": "Attach the fresh domain report to the root chain preflight.",
+        "path": "src/pages/NestedProjectPage.tsx",
+        "reason": "Reuse semantic history for module receipts.",
         "features": []
       },
       {
-        "path": "src/features/development/ScopedBuildPanel.tsx",
-        "reason": "Attach the fresh domain report to the scoped chain preflight.",
-        "features": []
-      },
-      {
-        "path": "src/features/development/SequentialBuildRunner.tsx",
-        "reason": "Expose three modes, contract approval, exception controls and local audit.",
-        "features": []
-      },
-      {
-        "path": "src/features/development/development.store.ts",
-        "reason": "Persist workspace discipline, approvals and bounded decision history.",
-        "features": []
-      },
-      {
-        "path": "src/features/development/ChangeInspector.tsx",
-        "reason": "Clarify domain control according to discipline.",
+        "path": "src/pages/ProjectDetailPage.tsx",
+        "reason": "Expose protected parent Git consultation without enabling mutations.",
         "features": []
       },
       {
         "path": "src/components/layout/Sidebar.tsx",
-        "reason": "Display build version.",
+        "reason": "Update displayed Glass build identifier.",
         "features": []
       },
       {
         "path": "package.json",
-        "reason": "Update glassBuild identifier without changing npm SemVer.",
+        "reason": "Update glassBuild without changing dependencies or npm SemVer.",
         "features": []
       },
       {
         "path": "docs/DEVELOPMENT_PROGRESS.md",
-        "reason": "Record implementation, limitations and validation.",
+        "reason": "Record implementation, validation and next milestone.",
         "features": []
       }
     ],
@@ -79,9 +69,8 @@
     "deprecated": []
   },
   "technicalChanges": [
-    "Three development discipline modes",
-    "Independent approval of normalized domain contract",
-    "Scoped exceptions and pre-write gate",
-    "Safe boundary cancellation and local decision history"
+    "Exact hash joins with archived source snapshots",
+    "Separate publication receipts and explicit public Actions query",
+    "Read-only Git for protected parents and recorded module history"
   ]
 }
