@@ -148,3 +148,15 @@ node agent/local-agent.mjs --root "C:\Projects\syntaxtral" --scope-config "C:\Gl
 ```
 
 If normal write mode with an external backup directory is enabled, the parent file API excludes and protects registered module paths; module write API requests remain forbidden. Git write operations and new commands on opted-in repositories are suspended until scoped Git/runtime coordination. Root listing is unchanged; authenticated `GET /v1/scopes?root=<repositoryId>` lists scope IDs, relative paths and ancestry. `GET /v1/entries?root=<scopeId>&path=` and `/v1/file` permit scoped reads. A changed directory identity invalidates the scope configuration until restart. No Electron IPC, UI registration, or module chain application is introduced by this increment. Do not enable this experimental config for production chains yet. It is not an OS sandbox.
+
+### Scoped build chains (v0.40.34.4, standalone experimental mode)
+
+Module writes require a trusted external scope catalog **and** explicit `--scope-write yes` plus an external backup directory. The default remains read-only for modules. All registered paths for the parent in Glass must exactly match the native catalog before the module client is enabled. Do not register a module as a separate root. Example with actual paths substituted (close Electron and other agents using the same repository first):
+
+```cmd
+node agent/local-agent.mjs --root "C:\Projects\syntaxtral" --scope-config "C:\GlassConfig\scopes.json" --backup-dir "C:\GlassBackups" --scope-write yes
+```
+
+Use the browser development surface with the agent's allowed loopback origin and session token. The parent must already be bound to that authorized root in this profile. Do not share the token, run simultaneous agents, or edit the module from another program while the chain runs. `/v1/scopes` now advertises `safe-apply` only when native opt-in and backups are available. `/v1/apply`, `/v1/restore`, and `/v1/recovery` accept the scope ID, not a renderer-supplied filesystem path; normal apply never deletes. The scope remains excluded from the generic `/v1/roots` list, Git, and commands. All scope transactions use the repository's backup lock filename; the owner and journal are still pinned to the exact scope ID. Recover in the owning scope only. External changes and incomplete journals must be reviewed before retry. This is not a filesystem sandbox; use one agent and one backup directory per repository.
+
+The frontend module dashboard reuses the existing importer and runner with tests, commits and push disabled. It keeps separate delivery snapshots, baseline, transaction state and receipts. Full archives are merge-only, not directory replacements. The parent workspace remains held until coordinated Git/runtime integration. Desktop IPC configuration is not included in this partial build; native Electron wiring requires the omitted `desktop/` sources. Browser integration, IndexedDB persistence, Windows junctions and full npm build require local verification. No project files or dependencies are moved.

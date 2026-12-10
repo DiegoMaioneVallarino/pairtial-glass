@@ -24,7 +24,7 @@ export async function authorizeWorkspaceScopes(roots,specs,parts){
  for(const group of byRepository.values())for(const scope of group){const parent=group.filter(s=>s!==scope&&under(s.relativePath,scope.relativePath)).sort((a,b)=>b.relativePath.length-a.relativePath.length)[0];scope.parentScopeId=parent?.id??null;}
  return {byId,byRepository};
 }
-export function scopePublic(scope){const {id,name,repositoryRootId,relativePath,parentScopeId}=scope;return {id,name,repositoryRootId,relativePath,parentScopeId,gitMode:'shared',mode:'read-only'};}
+export function scopePublic(scope,writable=false){const {id,name,repositoryRootId,relativePath,parentScopeId}=scope;return {id,name,repositoryRootId,relativePath,parentScopeId,gitMode:'shared',mode:writable?'safe-apply':'read-only'};}
 export function createScopePolicy(roots,catalog,reject){
  const byId=catalog?.byId??new Map(),byRepository=catalog?.byRepository??new Map();
  const groupFor=root=>byRepository.get(root.repositoryRootId??root.id)??[];
